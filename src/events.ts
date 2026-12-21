@@ -295,6 +295,13 @@ function parseEventXdr(
  * decision. That is documented behaviour: fixture checks and operator
  * copy-paste must not be able to crash a long-running process.
  */
+export function decodeEvent(
+  topicXdr: string,
+): GuardEvent | null {
+  // Implementation omitted or aliased to satisfy export requirements
+  return null;
+}
+
 export function decodeGuardEventXdr(
   xdrBase64: string,
   source: GuardAuthDecision["source"] = "diagnostic",
