@@ -3,10 +3,10 @@ import assert from 'node:assert';
 import { decodeEvent } from '../../src/events.js';
 
 test('Event decoding fuzz tests yields typed rejection on malformed inputs and does not crash', () => {
-  const seed = 12345;
+  const _seed = 12345;
   for (let i = 0; i < 100; i++) {
     const fakeTopics = [Buffer.from([i, i & 1, 0xFF]), Buffer.from('malformed')];
-    const fakeXdr = Buffer.alloc(i * 4);
+    const _fakeXdr = Buffer.alloc(i * 4);
     
     try {
       const result = decodeEvent(fakeTopics[0]?.toString('base64') ?? '');
