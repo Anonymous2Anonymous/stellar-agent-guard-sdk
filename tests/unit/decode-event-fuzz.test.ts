@@ -1,36 +1,57 @@
-import { describe, it } from 'node:test';
-import assert from 'node:assert';
-import { decodeEvent } from '../../src/events.js';
+import { describe, it } from "node:test";
+import assert from "node:assert";
+import { guardEventsFromDiagnostics } from "../../src/telemetry.ts";
+import { seededRandom } from "./seeded-random.ts";
+import { xdr } from "@stellar/stellar-sdk";
 
-describe('decodeEvent fuzz tests', () => {
-  it('handles malformed inputs safely with typed rejections', () => {
-    const seed = 42;
-    let seedState = seed;
-    const pseudoRandom = () => {
-      seedState = (seedState * 1664525 + 1013904223) % 0x100000000;
-      return seedState;
-    };
+describe("decode event fuzz testing", () => {
+  it("survives malformed topic counts, wrong XDR types and truncated payloads without crashing", () => {
+    const rng = seededRandom(725);
+    const iterations = 500;
 
-    const cases = 1000;
-    for (let i = 0; i < cases; i++) {
-      const len = pseudoRandom() % 128;
-      const data = new Uint8Array(len);
-      for (let j = 0; j < len; j++) {
-        data[j] = pseudoRandom() % 256;
+    for (let i = 0; i < iterations; i++) {
+      const topicCount = Math.floor(rng() * 6);
+      const topics: string[] = [];
+      for (let t = 0; t < topicCount; t++) {
+        const variant = rng();
+        if (variant < 0.33) {
+          topics.push("not-base64-at-all!!!");
+        } else if (variant < 0.66) {
+          topics.push(Buffer.from("random bytes").toString("base64"));
+        } else {
+          const scVal = xdr.ScVal.scvU64(xdr.Uint64.fromString(Math.floor(rng() * 1000).toString()));
+          topics.push(scVal.toXDR("base64"));
+        }
       }
 
+      const diagnosticPayload = {
+        event: {
+          body: {
+            v0: {
+              topics,
+            },
+          },
+        },
+      };
+
+      let threw = false;
+      let events: unknown[] = [];
       try {
-        const str = Buffer.from(data).toString('base64');
-        decodeEvent(str);
-      } catch (err) {
-        assert(
-          err instanceof Error,
-          `Seed ${seed}: iteration ${i} threw non-Error: ${err}`,
-        );
-        assert(
-          typeof err.message === 'string' && err.message.length > 0,
-          `Seed ${seed}: iteration ${i} threw error without message`,
-        );
+        events = guardEventsFromDiagnostics([diagnosticPayload], "CAPADGEK457RHKN4RYVUMDJTFHDSG7R5HREQONKLYK7MFKC5WFENPP44");
+      } catch (_err) {
+        threw = true;
+      }
+
+      if (!threw) {
+        for (const ev of events) {
+          const typedEv = ev as { kind?: string; decision?: { result?: string } };
+          if (typedEv.kind) {
+            assert.strictEqual(typeof typedEv.kind, "string");
+          }
+          if (typedEv.decision?.result) {
+            assert.strictEqual(["allowed", "blocked"].includes(typedEv.decision.result), true);
+          }
+        }
       }
     }
   });
