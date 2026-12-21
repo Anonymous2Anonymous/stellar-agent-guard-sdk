@@ -20,7 +20,8 @@ describe('decodeEvent fuzz tests', () => {
       }
 
       try {
-        const result = decodeEvent(bytes);
+        const base64 = Buffer.from(bytes).toString("base64");
+        const result = decodeEvent(base64);
         assert(result !== null && result !== undefined);
       } catch (err: unknown) {
         assert(err instanceof Error);

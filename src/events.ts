@@ -68,6 +68,8 @@ export type GuardAuthResult = (typeof GUARD_AUTH_RESULTS)[keyof typeof GUARD_AUT
  * arrives from an enforced simulation's diagnostic events rather than from a
  * ledger.
  */
+export type GuardEvent = any;
+
 export interface GuardAuthDecision {
   result: GuardAuthResult;
   reason: GuardReason | null;
