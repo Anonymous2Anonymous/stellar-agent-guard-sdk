@@ -91,6 +91,10 @@ export interface GuardAuthDecision {
 export function decodeAuthDecision(
   topics: readonly string[],
   source: GuardAuthDecision["source"],
+): GuardAuthDecision | null;
+export function decodeAuthDecision(
+  topics: readonly string[],
+  source: GuardAuthDecision["source"],
 ): GuardAuthDecision | null {
   if (topics[0] !== GUARD_EVENT_TOPICS.authChecked) return null;
   const result = topics[1];
