@@ -1,7 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert";
 import { guardEventsFromDiagnostics } from "../../src/telemetry.ts";
-import { seededRandom } from "./seeded-random.ts";
+import { mulberry32 as seededRandom } from "./seeded-random.ts";
 import { xdr } from "@stellar/stellar-sdk";
 
 describe("decode event fuzz testing", () => {
