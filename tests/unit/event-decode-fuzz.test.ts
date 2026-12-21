@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert';
-import { decodeEvent } from '../../src/events';
+import { decodeEvent } from '../../src/events.js';
 
 test('Event decoding fuzz tests yields typed rejection on malformed inputs and does not crash', () => {
   const seed = 12345;
