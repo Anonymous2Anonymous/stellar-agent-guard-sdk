@@ -1,11 +1,16 @@
 import { describe, it } from "node:test";
 import assert from "node:assert";
 import { guardEventsFromDiagnostics } from "../../src/telemetry.ts";
-import { SeededRandom } from "./seeded-random.ts";
+import { mulberry32, randomUint } from "./seeded-random.ts";
 
 describe("event decode fuzz", () => {
   it("handles malformed topic counts, wrong XDR types and truncated payloads with typed failures", () => {
-    const rng = new SeededRandom(725);
+    const rand = mulberry32(725);
+    const rng = {
+      nextInt: (min: number, max: number) => min + Math.floor(rand() * (max - min + 1)),
+      nextBool: () => rand() > 0.5,
+      nextUint: (bits: number) => randomUint(rand, bits)
+    };
     const guard = "CAPADGEK457RHKN4RYVUMDJTFHDSG7R5HREQONKLYK7MFKC5WFENPP44";
 
     for (let i = 0; i < 200; i++) {
