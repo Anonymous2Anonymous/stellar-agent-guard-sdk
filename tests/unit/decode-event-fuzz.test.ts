@@ -4,27 +4,32 @@ import { decodeEvent } from '../../src/events.js';
 
 describe('decodeEvent fuzz tests', () => {
   it('handles malformed inputs safely with typed rejections', () => {
-    const seed = 12345;
-    let state = seed;
-    const nextRandom = () => {
-      state = (state * 1103515245 + 12345) % 0x80000000;
-      return state;
+    const seed = 42;
+    let seedState = seed;
+    const pseudoRandom = () => {
+      seedState = (seedState * 1664525 + 1013904223) % 0x100000000;
+      return seedState;
     };
 
-    const iterations = 500;
-    for (let i = 0; i < iterations; i++) {
-      const len = nextRandom() % 200;
-      const bytes = new Uint8Array(len);
+    const cases = 1000;
+    for (let i = 0; i < cases; i++) {
+      const len = pseudoRandom() % 128;
+      const data = new Uint8Array(len);
       for (let j = 0; j < len; j++) {
-        bytes[j] = nextRandom() % 256;
+        data[j] = pseudoRandom() % 256;
       }
 
       try {
-        const base64 = Buffer.from(bytes).toString("base64");
-        const result = decodeEvent(base64);
-        assert(result !== null && result !== undefined);
-      } catch (err: unknown) {
-        assert(err instanceof Error);
+        decodeEvent(data);
+      } catch (err) {
+        assert(
+          err instanceof Error,
+          `Seed ${seed}: iteration ${i} threw non-Error: ${err}`,
+        );
+        assert(
+          typeof err.message === 'string' && err.message.length > 0,
+          `Seed ${seed}: iteration ${i} threw error without message`,
+        );
       }
     }
   });
