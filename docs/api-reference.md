@@ -12,7 +12,7 @@ The hand-written pages under `docs/api/` are the curated reference — options t
 npm run docs:api
 ```
 
-The `docs:api` script runs TypeDoc with the settings in `typedoc.json` and builds the HTML from `src/index.ts` into `docs/generated/api/`. That directory is git-ignored and is not part of the published package, so open `docs/generated/api/index.html` locally (or serve the folder with a static file server) rather than expecting a committed copy. The configuration validates documentation coverage, so it fails if any exported symbol lacks a JSDoc comment — add the comment, then re-run `npm run docs:api`.
+The `docs:api` script reads the settings in `typedoc.json` and builds the HTML from `src/index.ts` into `docs/generated/api/`. That directory is git-ignored and is not part of the published package, so open `docs/generated/api/index.html` locally (or serve the folder with a static file server) rather than expecting a committed copy. The configuration validates documentation coverage, so it fails if any exported symbol lacks a JSDoc comment — add the comment, then re-run `npm run docs:api`.
 
 ### Policy JSON & schema validation
 
