@@ -9,7 +9,7 @@ test('Event decoding fuzz tests yields typed rejection on malformed inputs and d
     const fakeXdr = Buffer.alloc(i * 4);
     
     try {
-      const result = decodeEvent(fakeTopics, fakeXdr);
+      const result = decodeEvent({ topics: fakeTopics, xdr: fakeXdr });
       assert.ok(result !== undefined);
       if (result && typeof result === 'object' && 'kind' in result) {
         assert.ok((result as { kind?: unknown }).kind !== undefined);
