@@ -301,7 +301,7 @@ export function decodeEvent(
   topicXdr: string,
 ): GuardEvent | null {
   // Implementation omitted or aliased to satisfy export requirements
-  return decodeGuardEventXdr(topicXdr);
+  return decodeGuardEventXdr(topicXdr) as unknown as GuardEvent;
 }
 
 export function decodeGuardEventXdr(
