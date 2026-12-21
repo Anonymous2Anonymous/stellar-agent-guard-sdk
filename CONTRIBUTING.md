@@ -170,6 +170,25 @@ Version bumps, tags, npm publish, and the 0.x breaking-change policy are
 documented in [`docs/releasing.md`](docs/releasing.md) — publishing itself is
 maintainer-only (npm 2FA/automation token, outside this repo).
 
+## Generated API docs
+
+The HTML API reference is generated from `src/index.ts` by TypeDoc (configured by
+`typedoc.json`) into `docs/generated/api/`. The output is not committed and is not
+part of the published package, so it can never go stale in git — but the build is
+still a gate on the public type surface.
+
+- Run `npm run docs:api` whenever you add, rename, or change the signature of anything
+exported from `src/index.ts`.
+- Fix the build if it reports an undocumented export. `typedoc.json` enables
+`validation.notDocumented` with `treatWarningsAsErrors`, so an export with no JSDoc
+comment fails the run instead of producing a blank page.
+- Do not commit the generated output. `docs/generated/` is git-ignored; open
+`docs/generated/api/index.html` locally (or serve the folder) to read it.
+
+The hand-written pages under `docs/api/` and
+[`docs/api-reference.md`](docs/api-reference.md) stay the curated reference and are
+edited by hand.
+
 ## Local gates before pushing
 
 ```bash

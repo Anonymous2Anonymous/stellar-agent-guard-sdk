@@ -1,0 +1,2 @@
+# Never publish the generated TypeDoc API reference (npm run docs:api).
+docs/generated/
