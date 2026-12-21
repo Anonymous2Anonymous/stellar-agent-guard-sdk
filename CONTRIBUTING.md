@@ -204,6 +204,19 @@ Blocks that are intentionally fragments of a larger example opt out **visibly**:
 Prefer making the block compile; mark only what genuinely cannot stand alone,
 and give the marker a reason.
 
+## API reference docs
+
+The generated API reference is built from `src/index.ts` and the `typedoc.json`
+configuration by `scripts/build-api-docs.mjs` (using the TypeScript compiler API
+already in `devDependencies`). Run `npm run docs:api` whenever an exported symbol,
+an exported signature, or a JSDoc comment reachable from `src/index.ts` changes.
+The build fails on an exported symbol with no documentation, so a new export is
+not merged without a comment.
+
+The generated HTML is written to `docs/api/generated/` — it is gitignored, local
+only, and must not be committed. Open `docs/api/generated/index.html` to browse
+the reference. No global install or extra package is needed beyond `npm install`.
+
 ## TypeScript strictness ratchet
 
 `tsconfig.json` enables `strict`, `noUncheckedIndexedAccess` and

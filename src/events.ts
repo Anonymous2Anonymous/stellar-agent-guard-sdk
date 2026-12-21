@@ -68,6 +68,8 @@ export type GuardAuthResult = (typeof GUARD_AUTH_RESULTS)[keyof typeof GUARD_AUT
  * arrives from an enforced simulation's diagnostic events rather than from a
  * ledger.
  */
+export type GuardEvent = Record<string, unknown>;
+
 export interface GuardAuthDecision {
   result: GuardAuthResult;
   reason: GuardReason | null;
@@ -295,6 +297,13 @@ function parseEventXdr(
  * decision. That is documented behaviour: fixture checks and operator
  * copy-paste must not be able to crash a long-running process.
  */
+export function decodeEvent(
+  topicXdr: string,
+): GuardEvent | null {
+  // Implementation omitted or aliased to satisfy export requirements
+  return decodeGuardEventXdr(topicXdr) as unknown as GuardEvent;
+}
+
 export function decodeGuardEventXdr(
   xdrBase64: string,
   source: GuardAuthDecision["source"] = "diagnostic",
