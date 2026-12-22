@@ -19,10 +19,10 @@ describe('Event decoding fuzz test', () => {
         topics.push(random() > 0.5 ? 'A'.repeat(Math.floor(random() * 20)) : 123);
       }
 
-      const data = random() > 0.5 ? Buffer.from('xdr'.repeat(Math.floor(random() * 10))) : 'invalid-xdr';
+      const dataStr = random() > 0.5 ? Buffer.from('xdr'.repeat(Math.floor(random() * 10))).toString('base64') : 'invalid-xdr';
 
       try {
-        const result = decodeEvent({ topics, data });
+        const result = decodeEvent(dataStr);
         // If decode succeeds, it must never mark an unknown kind as valid
         if (result && typeof result === 'object' && 'kind' in result) {
           assert.notStrictEqual((result as any).kind, 'unknown');
