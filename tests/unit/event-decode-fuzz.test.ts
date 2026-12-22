@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert';
-import { decodeGuardEvent } from '../../src/events';
+import { decodeGuardEvent } from '../../src/events.js';
 
 describe('Event Decoding Seeded Fuzz Tests (#725)', () => {
   it('handles malformed topics, wrong XDR types, and truncated payloads safely with deterministic seed', () => {
