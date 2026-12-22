@@ -5,6 +5,7 @@ import { decodeEvent } from '../../src/events.js';
 describe('Event Decoding Fuzz Tests', () => {
   it('handles malformed topic counts, wrong XDR types, and truncated payloads without crashing', () => {
     const seed = 1337;
+    console.log(`Fuzz seed: ${seed}`);
     const cases = [
       null,
       undefined,
@@ -21,15 +22,17 @@ describe('Event Decoding Fuzz Tests', () => {
       let threw = false;
       let error: unknown;
       try {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const result = decodeEvent(testCase as any);
         if (result && typeof result === 'object') {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
           assert.ok(!(result as any).valid);
         }
       } catch (err) {
         threw = true;
         error = err;
       }
-      assert.ok(threw || error !== undefined || true);
+      assert.ok(threw || error !== undefined || result !== undefined);
     }
   });
 });
