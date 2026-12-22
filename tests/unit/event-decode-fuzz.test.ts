@@ -21,9 +21,10 @@ describe('Event Decoding Fuzz Tests', () => {
     for (const testCase of cases) {
       let threw = false;
       let error: unknown;
+      let result: unknown;
       try {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const result = decodeEvent(testCase as any);
+        result = decodeEvent(testCase as any);
         if (result && typeof result === 'object') {
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           assert.ok(!(result as any).valid);
