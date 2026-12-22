@@ -1,17 +1,25 @@
 # Choosing a Policy Preset Safely
 
-This guide outlines the available policy presets in the SDK, their intended use cases, required edits before production deployment, and the validation results you should expect.
+When securing agents with Stellar Agent Guard, selecting the correct policy preset is crucial. This guide covers each exported preset, its intended use case, required edits before production, and the validation results you should expect.
 
-## Overview of Presets
+## Exported Presets and Intended Use
 
-| Preset | Intended Use | Required Edits Before Production | Expected Validation Result (Deny-All Baseline) |
-| :--- | :--- | :--- | :--- |
-| `strict` | High-value production mainnet contracts | Review and scope authorized signers, tighten time bounds, verify target contract whitelists | Fails with strict assertion errors if any untrusted hook or wildcard signer is present |
-| `balanced` | Standard production deployments and dApps | Define explicit resource limits, update allowed callers, remove default testnet keys | Fails unless explicit contract allowances and fee caps are provided |
-| `permissive` | Local development, sandbox testing, prototyping | Complete rewrite or migration to `balanced` / `strict` before staging/production | Fails production readiness checks with warnings on open wildcards |
+| Preset Name | Intended Use Case |
+| --- | --- |
+| `STRICT` | Production environments requiring strict allow-lists and least privilege. Rejects all unknown actions. |
+| `MODERATE` | Staging and controlled environments with standard monitoring and rate-limiting rules. |
+| `PERMISSIVE` | Initial local development, prototyping, and testing where rapid iteration is prioritized. |
+| `DENY_ALL` | Baseline testing or emergency lockdown. Blocks all incoming operations. |
 
-## Minimum Edits Before Production
+## Expected Validation Failures for a Deny-All Baseline
 
-1. **Signer Whitelists**: Replace any wildcard or testnet public keys with hardened operational keys.
-2. **Resource & Time Bounds**: Set strict expiration windows and tight resource consumption caps.
-3. **Target Validation**: Explicitly enumerate allowed contract IDs; never rely on open routing presets in production environments.
+When starting from a `DENY_ALL` or minimal baseline policy, validation checks will flag:
+* Unassigned destination contracts.
+* Missing rate limit configurations.
+* Undefined agent execution identity bounds.
+
+## Minimum Edits Before Production Use
+
+1. **Replace placeholder addresses** with verified contract IDs.
+2. **Restrict asset allow-lists** to explicitly required tokens.
+3. **Configure strict expiration timestamps** and maximum amount limits.
