@@ -1,0 +1,15 @@
+{
+  "entryPoints": ["src/index.ts"],
+  "tsconfig": "tsconfig.build.json",
+  "out": "docs/generated/api",
+  "readme": "none",
+  "name": "stellar-agent-guard-sdk API",
+  "excludePrivate": true,
+  "cleanOutputDir": true,
+  "treatWarningsAsErrors": true,
+  "validation": {
+    "notExported": true,
+    "invalidLink": true,
+    "notDocumented": true
+  }
+}
