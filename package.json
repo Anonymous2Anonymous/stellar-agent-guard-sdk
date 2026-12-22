@@ -73,6 +73,7 @@
     "typecheck": "tsc --noEmit",
     "check:strict-ratchet": "node scripts/check-strict-ratchet.mjs",
     "check:docs": "node scripts/check-doc-snippets.ts",
+    "docs:api": "node scripts/build-api-docs.mjs",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
