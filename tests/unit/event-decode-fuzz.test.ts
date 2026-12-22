@@ -25,11 +25,11 @@ describe('Event Decoding Seeded Fuzz Tests (#725)', () => {
         toXdr: () => Buffer.alloc(Math.floor(r2 * 32))
       }));
 
-      const fakePayloadBuffer = Buffer.alloc(Math.floor(r3 * 64));
+      _r3;
 
       try {
         const result = decodeGuardEventXdr(
-          fakeTopics as any,
+          fakeTopics as unknown as readonly xdr.ScVal[],
           'diagnostic'
         );
 
