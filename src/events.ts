@@ -39,47 +39,6 @@
  */
 import { scValToNative, xdr } from "@stellar/stellar-sdk";
 import type { GuardReason } from "./reasons.ts";
-
-/**
- * Decode a guard decision from a raw base64 XDR string.
- *
- * This is the offline-tooling entry point: an event XDR pasted from a block
- * explorer, committed as a CI fixture, or dumped while debugging a live
- * incident goes through the same decision decoder as an event observed from a
- * stellar-sdk response, so the two can never drift apart.
- *
- * Accepts either a base64 `DiagnosticEvent` (what `server.getEvents()` and a
- * simulation error carry) or a base64 `ContractEvent` (what a block explorer
- * exposes). The returned `source` therefore defaults to `diagnostic`, since
- * that is the shape the enforced-simulation path produces; pass `"ledger"` when
- * the payload was read from a committed ledger.
- *
- * Returns `null` — never throws — for a malformed base64 string, an XDR that is
- * not a contract event, or an event that is not an `event_auth_checked`
- * decision. That is documented behaviour: fixture checks and operator
- * copy-paste must not be able to crash a long-running process.
- */
-
-
-/**
- * Decode a guard decision from a raw base64 XDR string.
- *
- * This is the offline-tooling entry point: an event XDR pasted from a block
- * explorer, committed as a CI fixture, or dumped while debugging a live
- * incident goes through the same decision decoder as an event observed from a
- * stellar-sdk response, so the two can never drift apart.
- *
- * Accepts either a base64 `DiagnosticEvent` (what `server.getEvents()` and a
- * simulation error carry) or a base64 `ContractEvent` (what a block explorer
- * exposes). The returned `source` therefore defaults to `diagnostic`, since
- * that is the shape the enforced-simulation path produces; pass `"ledger"` when
- * the payload was read from a committed ledger.
- *
- * Returns `null` — never throws — for a malformed base64 string, an XDR that is
- * not a contract event, or an event that is not an `event_auth_checked`
- * decision. That is documented behaviour: fixture checks and operator
- * copy-paste must not be able to crash a long-running process.
- */
 export function decodeEvent(
   xdrBase64: string,
   source: GuardAuthDecision["source"] = "diagnostic",
