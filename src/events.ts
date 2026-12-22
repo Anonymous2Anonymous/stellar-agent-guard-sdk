@@ -40,7 +40,6 @@
 import { scValToNative, xdr } from "@stellar/stellar-sdk";
 import type { GuardReason } from "./reasons.ts";
 
-
 /**
  * Decode a guard decision from a raw base64 XDR string.
  *
