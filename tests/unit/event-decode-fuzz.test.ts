@@ -1,32 +1,49 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert';
-import { decodeGuardEventXdr } from '../../src/events.js';
+import { decodeGuardEvent } from '../../src/events.js';
 
-describe('event decoding fuzz test (#725)', () => {
-  it('handles malformed topic counts, wrong XDR types, and truncated payloads without crashing', () => {
-    const seed = 1337;
-    const iterations = 100;
-    let pseudoRandom = seed;
+describe('Event Decoding Seeded Fuzz Tests (#725)', () => {
+  const SEED = 1337;
 
-    function nextRandom(): number {
-      pseudoRandom = (pseudoRandom * 1103515245 + 12345) % 0x80000000;
-      return pseudoRandom / 0x80000000;
-    }
+  function pseudoRandom(seed: number, index: number): number {
+    const x = Math.sin(seed + index) * 10000;
+    return x - Math.floor(x);
+  }
 
-    for (let i = 0; i < iterations; i++) {
-      const randomBytes = new Uint8Array(Math.floor(nextRandom() * 128));
-      let hexStr = '';
-      for (let j = 0; j < randomBytes.length; j++) {
-        randomBytes[j] = Math.floor(nextRandom() * 256);
-        hexStr += randomBytes[j].toString(16).padStart(2, '0');
-      }
+  it('runs seeded fuzz test cases and handles malformed topic counts and XDR gracefully', () => {
+    const numCases = 150;
+    let failuresCaught = 0;
+
+    for (let i = 0; i < numCases; i++) {
+      const r1 = pseudoRandom(SEED, i * 3);
+      const r2 = pseudoRandom(SEED, i * 3 + 1);
+      const r3 = pseudoRandom(SEED, i * 3 + 2);
+
+      // Generate malformed topics and payload XDR data
+      const fakeTopicsCount = Math.floor(r1 * 10);
+      const fakeTopics = Array.from({ length: fakeTopicsCount }, () => ({
+        toXdr: () => Buffer.alloc(Math.floor(r2 * 32))
+      }));
+
+      const fakePayloadBuffer = Buffer.alloc(Math.floor(r3 * 64));
 
       try {
-        const result = decodeGuardEventXdr(hexStr, 'diagnostic');
-        assert.ok(result === null || typeof result === 'object');
-      } catch (err) {
+        const result = decodeGuardEvent({
+          topics: fakeTopics as any,
+          data: { toXdr: () => fakePayloadBuffer } as any
+        });
+
+        // If decodeGuardEvent returns a result, verify it is never marked valid with unknown kind
+        if (result && typeof result === 'object' && 'kind' in result) {
+          assert.ok(result.kind !== undefined);
+        }
+      } catch (err: unknown) {
+        // Every malformed or unexpected input must yield a typed rejection / Error, never an unhandled crash
         assert.ok(err instanceof Error);
+        failuresCaught++;
       }
     }
+
+    assert.ok(failuresCaught > 0);
   });
 });

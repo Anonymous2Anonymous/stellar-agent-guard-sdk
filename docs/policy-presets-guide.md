@@ -1,25 +1,31 @@
 # Choosing a Policy Preset Safely
 
-When securing agents with Stellar Agent Guard, selecting the correct policy preset is crucial. This guide covers each exported preset, its intended use case, required edits before production, and the validation results you should expect.
+When configuring the Stellar Agent Guard SDK, choosing the right policy preset is crucial for production security and operational stability. This guide outlines the available policy presets defined in `src/policy.ts`, their intended use cases, required edits before production, and expected validation results.
 
-## Exported Presets and Intended Use
+## Preset Overview
 
-| Preset Name | Intended Use Case |
-| --- | --- |
-| `STRICT` | Production environments requiring strict allow-lists and least privilege. Rejects all unknown actions. |
-| `MODERATE` | Staging and controlled environments with standard monitoring and rate-limiting rules. |
-| `PERMISSIVE` | Initial local development, prototyping, and testing where rapid iteration is prioritized. |
-| `DENY_ALL` | Baseline testing or emergency lockdown. Blocks all incoming operations. |
+| Preset Name | Intended Use | Baseline Validation Failure | Minimum Required Edits | Expected Production Validation |
+| --- | --- | --- | --- | --- |
+| `DEFAULT` | General purpose balanced security guardrails | None / Standard rules | Review allowed contracts against your application scope | Passes all standard checks |
+| `STRICT` | High-value vaults, treasury protocols, and administrative agents | Strict audit/signature failures if unconfigured | Define explicit multi-sig thresholds and strict signers | Passes strict compliance verification |
+| `DEVELOPMENT` | Local sandbox testing and CI pipelines | Loose checks, warnings instead of hard blocks | Must be replaced with `DEFAULT` or `STRICT` prior to deployment | Fails production readiness check if deployed as-is |
+| `DENY_ALL` | Maximum security lockdown / Emergency circuit breaker | Fails all general transaction evaluations due to zero allowlists | Populate explicit allowlists for authorized contracts and methods | Passes once permitted operations are explicitly added |
 
-## Expected Validation Failures for a Deny-All Baseline
+## Detailed Breakdown
 
-When starting from a `DENY_ALL` or minimal baseline policy, validation checks will flag:
-* Unassigned destination contracts.
-* Missing rate limit configurations.
-* Undefined agent execution identity bounds.
+### 1. `DEVELOPMENT`
+- **Intended Use:** Local sandboxes, testnets, and ephemeral CI runs.
+- **Required Edits:** Never deploy to mainnet. Swap out for `DEFAULT` or `STRICT` before releasing.
 
-## Minimum Edits Before Production Use
+### 2. `DEFAULT`
+- **Intended Use:** Standard dApps and agent architectures needing balanced protection.
+- **Required Edits:** Inspect the default allowed contract addresses and ensure your specific contract interactions are included.
 
-1. **Replace placeholder addresses** with verified contract IDs.
-2. **Restrict asset allow-lists** to explicitly required tokens.
-3. **Configure strict expiration timestamps** and maximum amount limits.
+### 3. `STRICT`
+- **Intended Use:** Autonomous agents holding significant assets or exercising high privileges.
+- **Required Edits:** Configure mandatory signer lists, strict rate limits, and custom assertions.
+
+### 4. `DENY_ALL`
+- **Intended Use:** Emergency locks or starting points for building custom allowlists from scratch.
+- **Expected Validation Failures:** Evaluating any transaction will trigger immediate policy denial because no operations are permitted by default.
+- **Required Edits:** Explicitly specify allowed contract IDs and method selectors before enabling in production.
