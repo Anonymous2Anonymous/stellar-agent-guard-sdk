@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert';
-import { decodeEvent } from '../../src/events';
+import { decodeEvent } from '../../src/events.js';
 
 describe('event decode fuzz test', () => {
   it('handles malformed topic counts, wrong XDR types, and truncated payloads without crashing', () => {
