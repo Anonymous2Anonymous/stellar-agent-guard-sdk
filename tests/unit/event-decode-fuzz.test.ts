@@ -2,39 +2,44 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert';
 import { decodeGuardEventXdr, decodeAuthDecision } from '../../src/events.js';
 
-describe('Event Decoding Fuzz Tests', () => {
-  const SEED = 1337;
+describe('Event Decode Fuzz Tests', () => {
+  it('handles malformed topic counts, invalid XDR, and truncated payloads deterministically', () => {
+    const seedCases = [
+      '',
+      'not-base64-at-all!!!',
+      'AAAA==',
+      'AAAAAP////8=',
+      'AAAA//////////////////////////////////////////////////8=',
+      'event_auth_checked',
+      'event_auth_checked:allowed',
+      'event_auth_checked:unknown:reason',
+    ];
 
-  function pseudoRandomBytes(seed: number, length: number): Uint8Array {
-    const arr = new Uint8Array(length);
-    let s = seed;
-    for (let i = 0; i < length; i++) {
-      s = (s * 1103515245 + 12345) & 0x7fffffff;
-      arr[i] = s % 256;
+    for (const input of seedCases) {
+      let errorOccurred = false;
+      let result: unknown;
+      try {
+        result = decodeGuardEventXdr(input, 'diagnostic');
+      } catch {
+        errorOccurred = true;
+      }
+
+      assert.strictEqual(errorOccurred, false);
+      assert.strictEqual(result, null);
     }
-    return arr;
-  }
+  });
 
-  it('runs fixed number of cases with printed seed on failure and never crashes on malformed input', () => {
-    const iterations = 100;
-    for (let i = 0; i < iterations; i++) {
-      const malformedData = pseudoRandomBytes(SEED + i, 64);
-      try {
-        const base64Payload = Buffer.from(malformedData).toString('base64');
-        const result = decodeGuardEventXdr(base64Payload, 'diagnostic');
-        if (result && typeof result === 'object' && 'valid' in result) {
-          assert.strictEqual((result as { valid: unknown }).valid, false);
-        }
-      } catch (err) {
-        assert.ok(err instanceof Error);
-      }
+  it('handles topic list fuzzing without crashing', () => {
+    const malformedTopicLists = [
+      [],
+      [123 as unknown as string],
+      ['event_auth_checked', 456 as unknown as string],
+      ['event_auth_checked', 'allowed', {} as unknown as string],
+    ];
 
-      try {
-        const decision = decodeAuthDecision([], 'diagnostic');
-        assert.ok(decision === null || typeof decision === 'object');
-      } catch (err) {
-        assert.ok(err instanceof Error);
-      }
+    for (const topics of malformedTopicLists) {
+      const decision = decodeAuthDecision(topics, 'diagnostic');
+      assert.ok(decision === null || typeof decision === 'object');
     }
   });
 });

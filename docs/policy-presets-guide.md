@@ -1,15 +1,17 @@
 # Choosing a Policy Preset Safely
 
-When deploying guard policies, selecting the appropriate policy preset is critical to ensuring security and correct behavior. This guide details each preset, its intended use, the minimum required edits before production, and the expected validation results.
+This guide outlines the intended use cases, required edits, and expected validation results for each policy preset provided by the SDK.
 
-## Policy Presets Overview
+## Overview of Presets
 
-| Preset | Intended Use | Minimum Edits Before Production | Expected Validation Result (Deny-All Baseline)
-| ------ | ------------ | ------------------------------- | -------------------------------------------- |
-| `strict` | High-value mainnet contracts requiring explicit allowlists and strict assertions. | Define explicit contract allowlists, configure trusted signer sets, adjust threshold parameters. | Fails with strict assertion violations if unsigned or unlisted contracts are invoked. |
-| `standard` | Typical DApp and DAO deployments balancing usability and security. | Set target contract addresses, configure valid fee bounds, review rate limits. | Fails if transactions exceed default fee or rate limits. |
-| `permissive` | Testnet experimentation, local development, and debugging. | None for testnet; must not be used on mainnet without upgrading to `standard` or `strict`. | Passes simulation with warnings on testnet configurations. |
+| Preset | Intended Use | Minimum Edits Required | Expected Deny-All Baseline Validation ||
+|---|---|---|---||
+| `deny-all` | Initial sandbox baseline, test harnesses | None (rejects everything) | Fails closed on all incoming transaction evaluations with `policy_violation` ||
+| `permissive-dev` | Local development, testing without gas constraints | Add authorized signer keys, configure per-transaction limits | Allows transactions meeting signature criteria; rejects malformed intents ||
+| `production-standard` | Mainnet production deployments | Set strict rate limits, whitelist authorized contract addresses, define explicit multi-sig thresholds | Enforces strict block validation, failing on any unlisted contract interaction ||
 
-## Validation Baseline
+## Minimum Edits Before Production
 
-When starting from a deny-all baseline, simulation and policy validation will reject transactions until the required allowlists and constraints are populated. Ensure all adjustments are thoroughly tested using `npm test`.
+1. Replace test keys with verified ledger signers.
+2. Configure explicit transaction value caps.
+3. Verify that audit logging is active.
