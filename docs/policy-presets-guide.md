@@ -1,17 +1,21 @@
 # Choosing a Policy Preset Safely
 
-When configuring guards, selecting the appropriate policy preset is critical for balancing security and operational requirements.
+This guide outlines the available policy presets in `POLICY_PRESETS`, their intended use cases, required edits before production deployment, and expected validation results.
 
 ## Preset Overview
 
-| Preset | Intended Use | Minimum Required Edits Before Production | Expected Validation Failure (Deny-All Baseline) |
-| :--- | :--- | :--- | :--- |
-| `strict` | High-value production vaults, treasury controls | Add explicit signer authorizations and whitelist trusted contract IDs | Denies all transactions lacking explicit whitelist match |
-| `balanced` | Standard applications, user-facing dApps | Configure rate limits and approved method selectors | Denies unlisted selectors and un-throttled burst calls |
-| `permissive` | Local development, testing sandboxes | Not recommended for production; restrict all keys before deployment | Warns on unrestricted access and wildcard signers |
+| Preset Name | Intended Use | Risk Profile | Minimum Edits Required | Expected Deny-All Validation Result |
+| --- | --- | --- | --- | --- |
+| `strict` | Production high-value contracts | Lowest | Add authorized signers, specific contract IDs | Fails on unlisted methods with explicit deny reason |
+| `moderate` | Standard utility contracts | Balanced | Configure allowed callers and rate limits | Fails on wildcard callers |
+| `permissive` | Development and testing only | High | Do not use in production without hardening | Fails with warning on unrestricted state mutations |
 
 ## Minimum Edits Before Production
 
-1. Replace any wildcard signers with exact public keys.
-2. Bind rate limits to realistic network throughput.
-3. Verify that all expected event topics and payload schemas match the target contract deployments.
+1. Replace all wildcard selectors (`*`) with exact contract and function identifiers.
+2. Configure explicit timeout and rate-limiting thresholds.
+3. Validate the policy against the dry-run test suite (`npm test`).
+
+## Validation Behavior
+
+When evaluating a deny-all baseline or improperly configured preset, the policy engine produces a typed validation failure rather than throwing an unhandled exception.
