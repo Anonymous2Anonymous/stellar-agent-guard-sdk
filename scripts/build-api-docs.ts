@@ -6,6 +6,14 @@ import type * as tsTypes from "typescript";
 
 const requireFromHere = createRequire(import.meta.url);
 
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/\x22/g, "&quot;");
+}
+
 const ts = requireFromHere("typescript") as typeof import("typescript");
 
 interface ApiDocsConfig {
