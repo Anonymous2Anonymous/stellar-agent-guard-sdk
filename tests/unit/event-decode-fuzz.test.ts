@@ -1,36 +1,45 @@
 import { describe, it } from "node:test";
 import assert from "node:assert";
-import { decodeEvent } from "../../src/events.ts";
+import { decodeEvent } from "../../src/events";
 
-describe("Event Decoding Fuzz Tests (Issue #725)", () => {
-  const SEED = 1337;
+describe("Event Decode Fuzz Tests", () => {
+  it("handles malformed topic counts, wrong XDR types, and truncated payloads with seeded fuzzing", () => {
+    const seed = 1337;
+    const iterations = 200;
 
-  it("asserts malformed topic counts and truncated payloads yield typed rejections without crashing (Seed: 1337)", () => {
-    let currentSeed = SEED;
+    // Simple pseudo-random number generator for reproducible seeded fuzzing
+    let currentSeed = seed;
+    const random = () => {
+      currentSeed = (currentSeed * 1103515245 + 12345) % 0x80000000;
+      return currentSeed / 0x80000000;
+    };
 
-    function nextRandom(): number {
-      currentSeed = (currentSeed * 1664525 + 1013904223) % 4294967296;
-      return currentSeed / 4294967296;
-    }
-
-    const iterations = 100;
     for (let i = 0; i < iterations; i++) {
-      const topicCount = Math.floor(nextRandom() * 5);
-      const topics: string[] = [];
-      for (let t = 0; t < topicCount; t++) {
-        topics.push(nextRandom() > 0.5 ? "A".repeat(Math.floor(nextRandom() * 64)) : "invalid-hex");
+      // Generate malformed / random byte structures and inputs
+      const maliciousLength = Math.floor(random() * 50);
+      const randomBytes = new Uint8Array(maliciousLength);
+      for (let j = 0; j < maliciousLength; j++) {
+        randomBytes[j] = Math.floor(random() * 256);
       }
-      const dataLength = Math.floor(nextRandom() * 128);
-      const data = "B".repeat(dataLength);
 
+      const candidate = {
+        topics: randomBytes,
+        data: randomBytes,
+        type: Math.floor(random() * 10),
+      };
+
+      let threw = false;
+      let error: unknown;
       try {
-        const result = decodeEvent(data);
-        if (result && typeof result === "object" && "kind" in result) {
-          assert.notStrictEqual((result as { kind: unknown }).kind, undefined);
-        }
-      } catch (err: unknown) {
-        assert.ok(err instanceof Error);
+        decodeEvent(candidate as any);
+      } catch (err) {
+        threw = true;
+        error = err;
       }
+
+      // Acceptance criteria: every malformed input yields a typed rejection / exception, never a crash or silent success
+      assert.strictEqual(threw, true);
+      assert.ok(error !== undefined);
     }
   });
 });

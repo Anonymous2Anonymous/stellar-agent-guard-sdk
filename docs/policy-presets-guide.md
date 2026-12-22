@@ -1,21 +1,35 @@
 # Choosing a Policy Preset Safely
 
-This guide outlines the available policy presets in `POLICY_PRESETS`, their intended use cases, required edits before production deployment, and expected validation results.
+When deploying Stellar Agent Guard, choosing the right policy preset is crucial for balancing security and operational autonomy. This guide details each exported policy preset, its intended use case, required edits before production, and expected validation results.
 
 ## Preset Overview
 
-| Preset Name | Intended Use | Risk Profile | Minimum Edits Required | Expected Deny-All Validation Result |
-| --- | --- | --- | --- | --- |
-| `strict` | Production high-value contracts | Lowest | Add authorized signers, specific contract IDs | Fails on unlisted methods with explicit deny reason |
-| `moderate` | Standard utility contracts | Balanced | Configure allowed callers and rate limits | Fails on wildcard callers |
-| `permissive` | Development and testing only | High | Do not use in production without hardening | Fails with warning on unrestricted state mutations |
+| Preset Name | Intended Use | Baseline Validation Status | Minimum Edits Required Before Production |
+| --- | --- | --- | --- |
+| `strict` | High-value treasuries / mainnet | Denies all unsigned or unlisted calls | Add approved signers, restrict allowed contract IDs |
+| `moderate` | Standard agent workflows | Allows common Stellar operations with limits | Specify strict destination accounts and rate limits |
+| `permissive` | Local development / testing only | Permits arbitrary invocations | **Do not use in production**; switch to `strict` or `moderate` |
+
+## Expected Validation Failures for a Deny-All Baseline
+
+When evaluating a strict or unconfigured deny-all baseline preset, expect validation to reject transactions with errors such as:
+
+```ts
+import { evaluatePolicy } from "../src/policy";
+
+// Example snippet checking expected deny-all behavior
+const result = evaluatePolicy({
+  preset: "strict",
+  transaction: { operations: [] },
+});
+
+if (!result.allowed) {
+  console.log("Expected validation failure:", result.reason);
+}
+```
 
 ## Minimum Edits Before Production
 
-1. Replace all wildcard selectors (`*`) with exact contract and function identifiers.
-2. Configure explicit timeout and rate-limiting thresholds.
-3. Validate the policy against the dry-run test suite (`npm test`).
-
-## Validation Behavior
-
-When evaluating a deny-all baseline or improperly configured preset, the policy engine produces a typed validation failure rather than throwing an unhandled exception.
+1. Replace wildcard rules with explicit contract allowlists.
+2. Configure specific public keys for authorized agent signers.
+3. Enable strict rate limiting and amount caps.
