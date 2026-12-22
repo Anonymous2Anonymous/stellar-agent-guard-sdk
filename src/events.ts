@@ -38,7 +38,8 @@
  *      topic: `data = { at: u64 }`.
  */
 import type { GuardReason } from "./reasons.ts";
-import { scValToNative, xdr } from "@stellar/stellar-sdk";
+import { xdr } from "@stellar/stellar-sdk";
+
 
 export function decodeEvent(
   xdrBase64: string,
