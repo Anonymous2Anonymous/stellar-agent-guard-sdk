@@ -40,6 +40,90 @@
 import { scValToNative, xdr } from "@stellar/stellar-sdk";
 import type { GuardReason } from "./reasons.ts";
 
+/**
+ * Decode a guard decision from a raw base64 XDR string.
+ *
+ * This is the offline-tooling entry point: an event XDR pasted from a block
+ * explorer, committed as a CI fixture, or dumped while debugging a live
+ * incident goes through the same decision decoder as an event observed from a
+ * stellar-sdk response, so the two can never drift apart.
+ *
+ * Accepts either a base64 `DiagnosticEvent` (what `server.getEvents()` and a
+ * simulation error carry) or a base64 `ContractEvent` (what a block explorer
+ * exposes). The returned `source` therefore defaults to `diagnostic`, since
+ * that is the shape the enforced-simulation path produces; pass `"ledger"` when
+ * the payload was read from a committed ledger.
+ *
+ * Returns `null` — never throws — for a malformed base64 string, an XDR that is
+ * not a contract event, or an event that is not an `event_auth_checked`
+ * decision. That is documented behaviour: fixture checks and operator
+ * copy-paste must not be able to crash a long-running process.
+ */
+
+
+/**
+ * Decode a guard decision from a raw base64 XDR string.
+ *
+ * This is the offline-tooling entry point: an event XDR pasted from a block
+ * explorer, committed as a CI fixture, or dumped while debugging a live
+ * incident goes through the same decision decoder as an event observed from a
+ * stellar-sdk response, so the two can never drift apart.
+ *
+ * Accepts either a base64 `DiagnosticEvent` (what `server.getEvents()` and a
+ * simulation error carry) or a base64 `ContractEvent` (what a block explorer
+ * exposes). The returned `source` therefore defaults to `diagnostic`, since
+ * that is the shape the enforced-simulation path produces; pass `"ledger"` when
+ * the payload was read from a committed ledger.
+ *
+ * Returns `null` — never throws — for a malformed base64 string, an XDR that is
+ * not a contract event, or an event that is not an `event_auth_checked`
+ * decision. That is documented behaviour: fixture checks and operator
+ * copy-paste must not be able to crash a long-running process.
+ */
+
+
+/**
+ * Decode a guard decision from a raw base64 XDR string.
+ *
+ * This is the offline-tooling entry point: an event XDR pasted from a block
+ * explorer, committed as a CI fixture, or dumped while debugging a live
+ * incident goes through the same decision decoder as an event observed from a
+ * stellar-sdk response, so the two can never drift apart.
+ *
+ * Accepts either a base64 `DiagnosticEvent` (what `server.getEvents()` and a
+ * simulation error carry) or a base64 `ContractEvent` (what a block explorer
+ * exposes). The returned `source` therefore defaults to `diagnostic`, since
+ * that is the shape the enforced-simulation path produces; pass `"ledger"` when
+ * the payload was read from a committed ledger.
+ *
+ * Returns `null` — never throws — for a malformed base64 string, an XDR that is
+ * not a contract event, or an event that is not an `event_auth_checked`
+ * decision. That is documented behaviour: fixture checks and operator
+ * copy-paste must not be able to crash a long-running process.
+ */
+export function decodeEvent(
+  xdrBase64: string,
+  source: GuardAuthDecision["source"] = "diagnostic",
+): GuardEvent | null {
+  const decision = decodeGuardEventXdr(xdrBase64, source);
+  if (decision !== null) {
+    return decision;
+  }
+  try {
+    if (typeof xdrBase64 !== "string" || xdrBase64.length === 0) return null;
+    const parsed = parseEventXdr(xdrBase64);
+    if (!parsed.ok) return null;
+    const event = parsed.event as { event?: { body?: unknown }; body?: { v0?: { data?: unknown }; value?: { v0?: { data?: unknown } } } };
+    const body = (event?.event?.body ?? event?.body) as { v0?: { data?: unknown }; value?: { v0?: { data?: unknown } } } | undefined;
+    const dataVal = body?.v0?.data ?? body?.value?.v0?.data;
+    if (dataVal !== undefined) {
+      return scValToNative(dataVal as xdr.ScVal) as GuardEvent;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
 export const GUARD_EVENT_TOPICS = {
   /** Every policy decision, in-path and pre-flight. */
   authChecked: "event_auth_checked",
@@ -68,6 +152,8 @@ export type GuardAuthResult = (typeof GUARD_AUTH_RESULTS)[keyof typeof GUARD_AUT
  * arrives from an enforced simulation's diagnostic events rather than from a
  * ledger.
  */
+export type GuardEvent = Record<string, unknown> | GuardAuthDecision;
+
 export interface GuardAuthDecision {
   result: GuardAuthResult;
   reason: GuardReason | null;
@@ -86,6 +172,10 @@ export interface GuardAuthDecision {
  * documentation's un-prefixed `auth_checked` is intentionally *not* accepted:
  * tolerating both would hide exactly the drift this module exists to catch.
  */
+export function decodeAuthDecision(
+  topics: readonly string[],
+  source: GuardAuthDecision["source"],
+): GuardAuthDecision | null;
 export function decodeAuthDecision(
   topics: readonly string[],
   source: GuardAuthDecision["source"],
@@ -295,6 +385,7 @@ function parseEventXdr(
  * decision. That is documented behaviour: fixture checks and operator
  * copy-paste must not be able to crash a long-running process.
  */
+
 export function decodeGuardEventXdr(
   xdrBase64: string,
   source: GuardAuthDecision["source"] = "diagnostic",
