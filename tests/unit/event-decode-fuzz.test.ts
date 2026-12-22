@@ -1,7 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert';
 import { decodeGuardEventXdr } from '../../src/events.js';
-import { xdr } from '@stellar/stellar-sdk';
 
 describe('Event Decoding Seeded Fuzz Tests (#725)', () => {
   const SEED = 1337;
@@ -21,8 +20,8 @@ describe('Event Decoding Seeded Fuzz Tests (#725)', () => {
       const r3 = pseudoRandom(SEED, i * 3 + 2);
 
       // Generate malformed topics and payload XDR data
-      const fakeTopicsCount = Math.floor(r1 * 10);
-      const fakeTopics = Array.from({ length: fakeTopicsCount }, () => ({
+      const _fakeTopicsCount = Math.floor(r1 * 10);
+      const _fakeTopics = Array.from({ length: _fakeTopicsCount }, () => ({
         toXdr: () => Buffer.alloc(Math.floor(r2 * 32))
       }));
 
