@@ -7,7 +7,6 @@ describe('Event Decoding Fuzz Tests (#725)', () => {
     const seed = 1337;
     const iterations = 100;
 
-    // Pseudo-random number generator for reproducible fuzz inputs
     let rngState = seed;
     const nextRandom = () => {
       rngState = (rngState * 1664525 + 1013904223) % 4294967296;
@@ -15,7 +14,6 @@ describe('Event Decoding Fuzz Tests (#725)', () => {
     };
 
     for (let i = 0; i < iterations; i++) {
-      // Generate malformed inputs: random byte lengths, invalid topic counts, corrupted XDR buffers
       const payloadLength = Math.floor(nextRandom() * 256);
       const payload = Buffer.alloc(payloadLength);
       for (let j = 0; j < payloadLength; j++) {
