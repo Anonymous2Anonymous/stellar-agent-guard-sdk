@@ -1,28 +1,21 @@
 # Choosing a Policy Preset Safely
 
-When configuring Stellar Agent Guard, selecting the correct policy preset is crucial for balancing security and operational flexibility. This guide details each exported preset, its intended use cases, the minimum edits required before deploying to production, and the validation results you should expect.
+This guide details the policy presets available in the SDK, their intended use cases, required edits before production deployment, and expected validation behavior.
 
-## Overview of Exported Presets
+## Overview of Presets
 
-| Preset Name | Intended Use | Baseline Deny-All Behavior | Minimum Edits Required Before Production | Expected Validation Results |
-| --- | --- | --- | --- | --- |
-| `strict` | Production high-value agents & financial vaults | Rejects all transactions and external calls by default. | Explicitly whitelist approved contract IDs and permitted function selectors. | Fails validation with explicit DENY rules until specific whitelists are added. |
-| `standard` | Typical automated agents & routine workflows | Allows standard token transfers with strict rate limits. | Define trusted destination addresses and review rate limit thresholds. | Passes with warnings if rate limits or limits are set to default placeholders. |
-| `permissive` | Local development, debugging, and testnets only | Permits most operations with logging only. | Must not be used in production; switch to `strict` or `standard`. | Emits severe security warnings during validation checks. |
+| Preset | Intended Use | Baseline Validation Result |
+| :--- | :--- | :--- |
+| `strict` | High-security mainnet deployments | Passes full verification without warnings |
+| `permissive` | Local development and staging tests | Warns on wildcard permissions and missing expiry |
+| `audit` | Read-only observation nodes | Fails if mutation capabilities are present |
 
-## Using the Presets in Code
+## Minimum Edits Before Production
 
-```ts
-import { createPolicy, POLICY_PRESETS } from '@stellar-agent-guard/sdk';
+1. Replace any development keys with hardware security module (HSM) references.
+2. Restrict allowed contract IDs to explicit production addresses.
+3. Configure explicit time-to-live (TTL) limits on all signing grants.
 
-// Load the strict preset for secure environments
-const policy = createPolicy(POLICY_PRESETS.strict, {
-  allowedContracts: ['CC42...'],
-});
-```
+## Validation Behavior
 
-## Expected Validation Failures for a Deny-All Baseline
-
-When using a strict or unconfigured deny-all baseline, expect validation to report:
-- `ERR_POLICY_DENIED`: Action matches no allowlists.
-- `ERR_MISSING_WHITELIST`: Required target contract is absent.
+When running against a deny-all baseline, expect explicit rejection of all un-whitelisted function selectors and transaction types.
