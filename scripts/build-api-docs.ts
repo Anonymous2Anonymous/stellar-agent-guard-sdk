@@ -14,8 +14,10 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, resolve } from "node:path";
+import type * as tsTypes from "typescript";
 
 const requireFromHere = createRequire(import.meta.url);
+
 const ts = requireFromHere("typescript") as typeof import("typescript");
 
 interface ApiDocsConfig {
@@ -35,7 +37,7 @@ function loadConfig(configPath: string): ApiDocsConfig {
   return JSON.parse(readFileSync(configPath, "utf8")) as ApiDocsConfig;
 }
 
-function resolveAlias(symbol: ts.Symbol, checker: ts.TypeChecker): ts.Symbol {
+function resolveAlias(symbol: tsTypes.Symbol, checker: tsTypes.TypeChecker): tsTypes.Symbol {
   if (!(symbol.flags & ts.SymbolFlags.Alias)) return symbol;
   try {
     return checker.getAliasedSymbol(symbol);
@@ -44,7 +46,7 @@ function resolveAlias(symbol: ts.Symbol, checker: ts.TypeChecker): ts.Symbol {
   }
 }
 
-function extractJsDoc(node: ts.Node): string[] {
+function extractJsDoc(node: tsTypes.Node): string[] {
   const comments = ts.getJSDocCommentsAndTags(
     node as Parameters<typeof ts.getJSDocCommentsAndTags>[0],
   );
@@ -67,7 +69,7 @@ function extractJsDoc(node: ts.Node): string[] {
   return texts;
 }
 
-function documentationText(symbol: ts.Symbol, checker: ts.TypeChecker): string {
+function documentationText(symbol: tsTypes.Symbol, checker: tsTypes.TypeChecker): string {
   const parts: string[] = [];
   const add = (text: string): void => {
     const trimmed = text.trim();
@@ -80,7 +82,7 @@ function documentationText(symbol: ts.Symbol, checker: ts.TypeChecker): string {
     add(ts.displayPartsToString(target.getDocumentationComment(checker)));
   }
 
-  const declarations = new Set<ts.Declaration>();
+  const declarations = new Set<tsTypes.Declaration>();
   for (const declaration of symbol.declarations ?? []) {
     declarations.add(declaration);
   }
@@ -95,7 +97,7 @@ function documentationText(symbol: ts.Symbol, checker: ts.TypeChecker): string {
   return parts.join("\n\n");
 }
 
-function describeSymbolKind(symbol: ts.Symbol, checker: ts.TypeChecker): string {
+function describeSymbolKind(symbol: tsTypes.Symbol, checker: tsTypes.TypeChecker): string {
   const flags = resolveAlias(symbol, checker).flags;
   if (flags & ts.SymbolFlags.Function) return "Function";
   if (flags & ts.SymbolFlags.Class) return "Class";
@@ -177,7 +179,7 @@ function main(): void {
   const program = ts.createProgram({ rootNames: entryPoints, options: parsed.options });
   const checker = program.getTypeChecker();
 
-  const exportedSymbols = new Map<string, ts.Symbol>();
+  const exportedSymbols = new Map<string, tsTypes.Symbol>();
   for (const entry of entryPoints) {
     const sourceFile = program.getSourceFile(entry);
     if (!sourceFile) {
@@ -186,7 +188,7 @@ function main(): void {
     }
     const moduleSymbol =
       checker.getSymbolAtLocation(sourceFile) ??
-      (sourceFile as ts.SourceFile & { symbol?: ts.Symbol }).symbol;
+      (sourceFile as tsTypes.SourceFile & { symbol?: tsTypes.Symbol }).symbol;
     if (!moduleSymbol) {
       console.error(`TypeScript could not resolve exports from: ${entry}`);
       process.exit(1);
