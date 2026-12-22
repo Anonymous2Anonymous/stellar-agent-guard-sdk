@@ -1,15 +1,21 @@
 # Choosing a Policy Preset Safely
 
-This guide outlines the intended use, baseline validation behavior, and required pre-production edits for each policy preset in the SDK.
+`POLICY_PRESETS` gives reviewed starting points for configuring agent guardrails. This page covers which preset fits which deployment and the mandatory edits required before production use.
 
-## Preset Overview
+## Available Presets
 
-| Preset | Intended Use | Baseline Validation Result | Minimum Edits Before Production |
-|---|---|---|---|-
-| `deny-all` | Secure default / locked-down staging | Fails closed on all invocations | Add explicit allow rules for permitted contracts/methods |
-| `per-tx-cap` | Value-limited autonomous execution | Fails if spending exceeds the cap | Set correct threshold and token whitelist |
-| `allowlist` | Controlled contract interaction | Fails if target contract is not listed | Populate target contract addresses |
+| Preset Name | Intended Use | Baseline Validation Failures | Minimum Edits Before Production | Expected Validation Result |
+| --- | --- | --- | --- | --- |
+| `denyAll` | Watch-only or inert accounts | None (already strict) | Add asset allowlists if permitting observation | Clean validate |
+| `standardPayer` | Single-recipient payment agent | `empty_vector_noop` if unconfigured | Configure allowlisted recipients and asset address | Clean validate |
+| `tradingAgent` | DEX and swap interactions | `empty_vector_noop`, missing protocol rules | Add target DEX contract addresses and trading caps | Clean validate |
 
-## Validation Behavior
+## Deny-All Baseline Validation Failures
 
-Using the `deny-all` baseline without modifications will produce validation failures on any policy evaluation request, reflecting its secure-by-default stance.
+Starting from a deny-all baseline without specifying required assets or recipients triggers schema and rule validation errors such as `empty_vector_noop` or `asset_not_allowed`.
+
+## Minimum Production Edits
+
+1. Replace all placeholder fixture StrKey addresses with your actual contract and account addresses.
+2. Adjust transaction and rolling window caps to match operational risk appetite.
+3. Verify policy compliance via `npm run typecheck` and `npm test`.

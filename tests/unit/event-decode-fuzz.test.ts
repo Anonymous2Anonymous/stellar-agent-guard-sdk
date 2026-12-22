@@ -10,7 +10,7 @@ describe("event decode fuzz", () => {
     const rng = {
       nextInt: (min: number, max: number) => min + Math.floor(rand() * (max - min + 1)),
       nextBool: () => rand() > 0.5,
-      nextUint: (bits: number) => randomUint(rand, bits)
+      nextUint: (bits: number) => randomUint(rand, bits),
     };
     const guard = "CAPADGEK457RHKN4RYVUMDJTFHDSG7R5HREQONKLYK7MFKC5WFENPP44";
 
@@ -52,7 +52,10 @@ describe("event decode fuzz", () => {
         }
       }
     } catch (err) {
-      assert.ok(err instanceof Error, `Seed ${seed}: any escaped failure must be a typed Error instance: ${err}`);
+      assert.ok(
+        err instanceof Error,
+        `Seed ${seed}: any escaped failure must be a typed Error instance: ${err}`,
+      );
     }
   });
 });
