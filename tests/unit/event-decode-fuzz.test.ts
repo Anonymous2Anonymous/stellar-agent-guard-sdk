@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert';
-import { decodeGuardEvent } from '../../src/events';
+import { decodeGuardEvent } from '../../src/events.js';
 
 describe('Event decoding fuzz test', () => {
   it('asserts malformed topic counts and truncated payloads yield typed rejections without crashing', () => {
