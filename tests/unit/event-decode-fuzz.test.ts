@@ -1,0 +1,26 @@
+import { describe, it } from "node:test";
+import assert from "node:assert";
+import { decodeGuardEventXdr } from "../../src/events.js";
+
+describe("event decoding fuzz test (#725)", () => {
+  it("handles malformed topic counts, wrong XDR types, and truncated payloads without crashing", () => {
+    const seed = 1337;
+    const malformedInputs = [
+      "",
+      "AAAA\==",
+      "AAAAAAA=",
+      "invalid_base64!",
+      "AAAAAgAAAAAAAAACAAAAAAAAAAM=",
+      "AAAAAwAAAAAAAAAEAAAAAAAAAAQ=",
+    ];
+
+    for (const [index, input] of malformedInputs.entries()) {
+      try {
+        const result = decodeGuardEventXdr(input, "diagnostic");
+        assert.strictEqual(result, null);
+      } catch (err) {
+        throw new Error(`Fuzz test failed at case ${index} (seed ${seed}) with input ${JSON.stringify(input)}: threw exception ${err}`);
+      }
+    }
+  });
+});
