@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert';
-import { decodeGuardEvent } from '../../src/events.js';
+import { decodeGuardEventXdr } from '../../src/events.js';
 
 describe('Event decoding fuzz test', () => {
   it('asserts malformed topic counts and truncated payloads yield typed rejections without crashing', () => {
@@ -24,7 +24,7 @@ describe('Event decoding fuzz test', () => {
       const data = 'B'.repeat(dataLength);
 
       try {
-        const result = decodeGuardEvent({ topics, data });
+        const result = decodeGuardEventXdr(data);
         // If it returns a result, it must not mark an unknown kind as valid
         if (result && typeof result === 'object' && 'kind' in result) {
           assert.notStrictEqual(result.kind, undefined);
