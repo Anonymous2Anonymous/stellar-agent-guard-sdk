@@ -1,41 +1,34 @@
-# Choosing a Policy Preset Safely
+# Policy Presets Guide
 
-When configuring governance guard policies, selecting the appropriate preset is critical for ensuring runtime safety while avoiding unnecessary deployment friction. This guide details each exported policy preset, its intended use, required edits before production, and expected validation results.
+This guide describes the reviewed policy presets available in `src/policy.ts`, their intended deployment contexts, required edits before production use, and the validation outcomes you should expect.
 
-## Preset Overview
+## Summary Table of Presets
 
-| Preset Name | Intended Use | Baseline Validation Failure | Minimum Edits Before Production | Expected Validation Result |
-| :--- | :--- | :--- | :--- | :--- |
-| `DEFAULT_POLICY` | General development and local testing | Denies unsigned transactions and loose assertions | Add explicit signer whitelist, enable strict TTL bounds | Pass with valid production keys and bounds |
-| `STRICT_POLICY` | High-value mainnet deployments and treasury guards | Denies all arbitrary invocations and unverified contracts | Configure authorized contract allowlist and time locks | Pass with verified multi-sig and locked parameters |
-| `PERMISSIVE_POLICY` | Staging environments, debugging, and migration tests | Denies production safety invariants | Replace testnet network passphrase, tighten rate limits | Pass under designated staging boundaries |
+| Preset | Intended Use | Validation Result on Baseline | Minimum Edits Before Production ||
+|---|---|---|---||
+| `strict` | High-value treasuries / mainnet production | Pass | Configure target contract allowlist, explicit admin keys ||
+| `moderate` | Standard agent operations and recurring flows | Pass | Set per-transaction caps and authorised signers ||
+| `permissive` | Local development and staging integration tests | Pass | Restrict caps, disable simulation bypasses ||
+| `denyAll` | Lockdowns, emergency pauses, and initial test baselines | Fail (`DENY_ALL_ACTIVE`) | Add explicit permit rules for required operations ||
 
 ## Detailed Breakdown
 
-### 1. `DEFAULT_POLICY`
-- **Intended Use**: Designed for rapid prototyping, CI testing, and local network verification.
-- **Required Edits**: 
-  - Replace development seed phrases with production HSM key references.
-  - Enforce explicit contract method invocation allowlists.
-  - Set concrete expiry block heights.
-- **Validation Behavior**: Running a deny-all baseline validation against this preset without edits will trigger failures on loose signatures and unconstrained transaction lifetimes.
+### 1. `denyAll`
+- **Intended Use**: Default secure-offline or emergency lockdown state.
+- **Expected Validation**: Fails with `DENY_ALL_ACTIVE` or equivalent deny rule.
+- **Production Edits**: Never use raw `denyAll` in production without appending specific allow rules for authorized agent methods.
 
-### 2. `STRICT_POLICY`
-- **Intended Use**: Production deployments controlling treasury funds, token minting, or privileged role management.
-- **Required Edits**:
-  - Populate the `authorizedCallers` array with audited contract hashes.
-  - Configure quorum thresholds for multi-signature verification.
-- **Validation Behavior**: Fails immediately if any field permits wildcard matching or lacks a validated cryptographic signature.
+### 2. `strict`
+- **Intended Use**: High-security treasury agents managing significant value.
+- **Expected Validation**: Clean pass under strict evaluation.
+- **Production Edits**: Bind exact Soroban contract addresses and verify multi-sig admin credentials.
 
-### 3. `PERMISSIVE_POLICY`
-- **Intended Use**: Pre-production staging and integration environments where diagnostic logging and relaxed gas ceilings are required.
-- **Required Edits**:
-- **Validation Behavior**: Acts as a transitional guardrail; must be promoted to `STRICT_POLICY` before mainnet release.
+### 3. `moderate`
+- **Intended Use**: General automation agents requiring standard velocity limits.
+- **Expected Validation**: Clean pass.
+- **Production Edits**: Tune rate limits and spending caps to match operational budgets.
 
-## Verification
-
-Ensure all custom policy configurations type-check correctly by running:
-
-```bash
-npm run check:docs
-```
+### 4. `permissive`
+- **Intended Use**: Local testing and testnet prototyping.
+- **Expected Validation**: Clean pass.
+- **Production Edits**: Upgrade to `strict` or `moderate` before deploying against mainnet.
