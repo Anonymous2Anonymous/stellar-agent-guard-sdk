@@ -1,15 +1,19 @@
 {
+  "$schema": "https://typedoc.org/schema.json",
+  "name": "Stellar Agent Guard SDK",
   "entryPoints": ["src/index.ts"],
-  "tsconfig": "tsconfig.build.json",
+  "tsconfig": "tsconfig.json",
   "out": "docs/generated/api",
   "readme": "none",
-  "name": "stellar-agent-guard-sdk API",
-  "excludePrivate": true,
   "cleanOutputDir": true,
-  "treatWarningsAsErrors": true,
+  "excludePrivate": true,
+  "excludeProtected": true,
+  "excludeInternal": true,
   "validation": {
-    "notExported": true,
+    "notDocumented": true,
     "invalidLink": true,
-    "notDocumented": true
-  }
+    "notExported": true
+  },
+  "treatWarningsAsErrors": true,
+  "treatValidationWarningsAsErrors": true
 }
