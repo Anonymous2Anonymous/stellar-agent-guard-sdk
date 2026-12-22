@@ -1,21 +1,41 @@
 # Choosing a Policy Preset Safely
 
-When deploying guard policies, selecting the appropriate policy preset is critical to production safety. This guide covers the available presets, their intended use cases, required edits before production, and expected validation behavior.
+When configuring governance guard policies, selecting the appropriate preset is critical for ensuring runtime safety while avoiding unnecessary deployment friction. This guide details each exported policy preset, its intended use, required edits before production, and expected validation results.
 
 ## Preset Overview
 
-| Preset | Intended Use | Required Edits Before Production | Expected Validation Behavior |
-| :--- | :--- | :--- | :--- |
-| `deny-all` | Initial baseline / lockdown | Configure explicit allow rules for required contracts and methods | Fails validation with deny-all violations if used without adjustments |
-| `permissive-audit` | Non-blocking telemetry and migration monitoring | Elevate audit actions to block before enabling in write paths | Passes validation but logs warnings for unreviewed rules |
-| `standard-guarded` | Standard production deployment | Replace placeholder signers and adjust rate limits | Passes validation once signers and thresholds are verified |
+| Preset Name | Intended Use | Baseline Validation Failure | Minimum Edits Before Production | Expected Validation Result |
+| :--- | :--- | :--- | :--- | :--- |
+| `DEFAULT_POLICY` | General development and local testing | Denies unsigned transactions and loose assertions | Add explicit signer whitelist, enable strict TTL bounds | Pass with valid production keys and bounds |
+| `STRICT_POLICY` | High-value mainnet deployments and treasury guards | Denies all arbitrary invocations and unverified contracts | Configure authorized contract allowlist and time locks | Pass with verified multi-sig and locked parameters |
+| `PERMISSIVE_POLICY` | Staging environments, debugging, and migration tests | Denies production safety invariants | Replace testnet network passphrase, tighten rate limits | Pass under designated staging boundaries |
 
-## Minimum Edits Before Production
+## Detailed Breakdown
 
-1. Replace any placeholder administrator keys and public key lists.
-2. Adjust rate limit windows and thresholds to match expected operational load.
-3. Ensure that all critical transaction types are covered by explicit rules rather than relying solely on default-allow behavior.
+### 1. `DEFAULT_POLICY`
+- **Intended Use**: Designed for rapid prototyping, CI testing, and local network verification.
+- **Required Edits**: 
+  - Replace development seed phrases with production HSM key references.
+  - Enforce explicit contract method invocation allowlists.
+  - Set concrete expiry block heights.
+- **Validation Behavior**: Running a deny-all baseline validation against this preset without edits will trigger failures on loose signatures and unconstrained transaction lifetimes.
 
-## Validation Expectations
+### 2. `STRICT_POLICY`
+- **Intended Use**: Production deployments controlling treasury funds, token minting, or privileged role management.
+- **Required Edits**:
+  - Populate the `authorizedCallers` array with audited contract hashes.
+  - Configure quorum thresholds for multi-signature verification.
+- **Validation Behavior**: Fails immediately if any field permits wildcard matching or lacks a validated cryptographic signature.
 
-A deny-all baseline will produce explicit validation failures when tested against standard transactions until the necessary allow rules are added.
+### 3. `PERMISSIVE_POLICY`
+- **Intended Use**: Pre-production staging and integration environments where diagnostic logging and relaxed gas ceilings are required.
+- **Required Edits**:
+- **Validation Behavior**: Acts as a transitional guardrail; must be promoted to `STRICT_POLICY` before mainnet release.
+
+## Verification
+
+Ensure all custom policy configurations type-check correctly by running:
+
+```bash
+npm run check:docs
+```

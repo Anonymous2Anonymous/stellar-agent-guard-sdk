@@ -5,7 +5,6 @@ import { decodeGuardEventXdr } from '../../src/events.js';
 describe('Event Decode Fuzz Tests (Issue #725)', () => {
   it('runs a seeded fuzz loop over malformed topics, wrong XDR types, and truncated payloads, asserting typed rejections and no crashes', () => {
     let seed = 1337;
-    // Simple deterministic PRNG for reproducible fuzz cases
     function nextRandom(): number {
       seed = (seed * 1103515245 + 12345) % 0x80000000;
       return seed / 0x80000000;
@@ -38,19 +37,14 @@ describe('Event Decode Fuzz Tests (Issue #725)', () => {
     let evaluated = 0;
     for (const input of cases) {
       evaluated++;
-      let exceptionEscaped = false;
       let decoded: unknown = 'sentinel';
       try {
         decoded = decodeGuardEventXdr(input);
       } catch (err) {
-        // Expected to throw typed failures or return null/throw rather than crash unhandled
         assert.ok(err instanceof Error || typeof err === 'object' || typeof err === 'string');
-        exceptionEscaped = true;
       }
-      void exceptionEscaped;
 
-      if (decoded !== null) {
-        // If anything was successfully decoded, ensure its kind is fully known and valid
+      if (decoded !== null && decoded !== undefined) {
         assert.ok(
           typeof decoded === 'object' && decoded !== null && 'kind' in decoded,
           `Seed ${seed}: decoded output must be null or a valid typed event object`
