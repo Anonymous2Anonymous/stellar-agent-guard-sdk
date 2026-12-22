@@ -1,17 +1,17 @@
 # Choosing a Policy Preset Safely
 
-This guide outlines the available policy presets in `src/policy.ts`, their intended use cases, minimum required edits before production deployment, and the validation outcomes you should expect.
+This guide outlines the available policy presets, their intended use cases, required modifications before production, and expected validation results.
 
-## Available Presets
+## Overview of Presets
 
-| Preset | Intended Use | Minimum Edits Before Production | Expected Baseline Validation Result |
-|---|---|---|---|
-| `denyAll` | Strict baseline / testing | Add explicit allow rules for required contracts and methods | Deny all calls with `policy_denied` |
-| `permissive` | Development / local testing | Replace wildcard allow rules with explicit signer/contract permissions | Pass with warnings about unconstrained scopes |
-| `standard` | Production standard agent | Configure specific per-tx and per-interval caps, approve trusted caller accounts | Pass when within authorized caps and caller lists |
+| Preset | Intended Use | Minimum Edits Required | Expected Validation Result (Deny-All Baseline) |
+| :--- | :--- | :--- | :--- |
+| `strict` | High-security mainnet deployments | Review signer allowlists, enable rate-limiting | Deny-all fails until specific allowed signers/actions are added. |
+| `permissive` | Local development and staging testing | Replace wildcard matchers with explicit contracts | Passes default dev checks with warnings on wildcards. |
+| `standard` | Balanced production default | Configure explicit contract whitelist and time bounds | Fails until contracts and time bounds are defined. |
 
-## Minimum Edits Before Production
+## Required Edits Before Production
 
-1. **Review and replace wildcards**: Never deploy `permissive` or unmodified baseline templates without bounding contract IDs.
-2. **Configure rate and value caps**: Ensure numerical thresholds match operational risk tolerances.
-3. **Test with strict validation**: Run `npm run typecheck` and verify simulation outcomes locally.
+1. Remove any wildcard contract selectors.
+2. Ensure strict time bounds are configured.
+3. Verify signers match authorized multi-sig or key management addresses.
