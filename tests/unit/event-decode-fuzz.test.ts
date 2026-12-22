@@ -2,36 +2,36 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert';
 import { decodeEvent } from '../../src/events.js';
 
-describe('event decode fuzz test', () => {
-  it('handles malformed topic counts, wrong XDR types, and truncated payloads without crashing', () => {
+describe('Event decoding fuzz test', () => {
+  it('yields typed rejection for malformed inputs across seeded iterations', () => {
     const seed = 1337;
-    const cases = 100;
+    let currentSeed = seed;
+    const random = () => {
+      currentSeed = (currentSeed * 1664525 + 1013904223) % 4294967296;
+      return currentSeed / 4294967296;
+    };
 
-    for (let i = 0; i < cases; i++) {
-      // Generate pseudo-random malformed XDR buffers using the seed
-      const pseudoRandomBytes = new Uint8Array([
-        (seed + i * 33) % 256,
-        (seed + i * 17) % 256,
-        (seed + i * 5) % 256,
-        0xff,
-        0x00,
-      ]);
-
-      let threw = false;
-      let error: unknown;
-      let result: unknown;
-      try {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        result = decodeEvent(pseudoRandomBytes as any);
-        if (result && typeof result === 'object') {
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          assert.ok(!(result as any).valid);
-        }
-      } catch (err) {
-        threw = true;
-        error = err;
+    const iterations = 200;
+    for (let i = 0; i < iterations; i++) {
+      const topicCount = Math.floor(random() * 5);
+      const topics: any[] = [];
+      for (let t = 0; t < topicCount; t++) {
+        topics.push(random() > 0.5 ? 'A'.repeat(Math.floor(random() * 20)) : 123);
       }
-      assert.ok(threw || error !== undefined || result !== undefined);
+
+      const data = random() > 0.5 ? Buffer.from('xdr'.repeat(Math.floor(random() * 10))) : 'invalid-xdr';
+
+      try {
+        const result = decodeEvent({ topics, data });
+        // If decode succeeds, it must never mark an unknown kind as valid
+        if (result && typeof result === 'object' && 'kind' in result) {
+          assert.notStrictEqual((result as any).kind, 'unknown');
+        }
+      } catch (err: any) {
+        // Must be a typed rejection, never an unhandled crash or exception escape
+        assert.ok(err instanceof Error);
+        assert.ok(err.message);
+      }
     }
   });
 });

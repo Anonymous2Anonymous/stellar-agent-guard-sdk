@@ -1,35 +1,21 @@
 # Choosing a Policy Preset Safely
 
-When deploying Stellar Agent Guard, choosing the right policy preset is crucial for balancing security and operational autonomy. This guide details each exported policy preset, its intended use case, required edits before production, and expected validation results.
+When configuring policy guards, selecting the correct preset is critical for deployment safety. This guide outlines each exported policy preset, its intended use case, required edits before production, and expected validation behavior.
 
 ## Preset Overview
 
-| Preset Name | Intended Use | Baseline Validation Status | Minimum Edits Required Before Production |
-| --- | --- | --- | --- |
-| `strict` | High-value treasuries / mainnet | Denies all unsigned or unlisted calls | Add approved signers, restrict allowed contract IDs |
-| `moderate` | Standard agent workflows | Allows common Stellar operations with limits | Specify strict destination accounts and rate limits |
-| `permissive` | Local development / testing only | Permits arbitrary invocations | **Do not use in production**; switch to `strict` or `moderate` |
-
-## Expected Validation Failures for a Deny-All Baseline
-
-When evaluating a strict or unconfigured deny-all baseline preset, expect validation to reject transactions with errors such as:
-
-```ts
-import { evaluatePolicy } from "../src/policy.js";
-
-// Example snippet checking expected deny-all behavior
-const result = evaluatePolicy({
-  preset: "strict",
-  transaction: { operations: [] },
-});
-
-if (!result.allowed) {
-  console.log("Expected validation failure:", result.reason);
-}
-```
+| Preset Name | Intended Use Case | Required Edits Before Production | Expected Validation Result | Status |
+| --- | --- | --- | --- | --- |
+| `strict` | Production environments requiring zero-trust posture | Customize allowed signers and asset lists | Passes strict validation; denies all unlisted operations | Reviewed |
+| `permissive` | Local development and bootstrapping | Replace wildcard permissions with explicit rules | Fails strict audit; warns on open wildcards | Reviewed |
+| `readonly` | Audit nodes and telemetry collectors | Restrict to query-only method invocations | Denies state-mutating transactions | Reviewed |
 
 ## Minimum Edits Before Production
 
-1. Replace wildcard rules with explicit contract allowlists.
-2. Configure specific public keys for authorized agent signers.
-3. Enable strict rate limiting and amount caps.
+1. **Replace Wildcards**: Ensure no wildcard (`*`) contract IDs or method selectors remain in production configurations.
+2. **Configure Signers**: Bind policies to explicit cryptographic public keys rather than test stubs.
+3. **Set Thresholds**: Adjust gas and value limits to match expected operational bounds.
+
+## Baseline Validation Behavior
+
+A deny-all baseline configuration will produce typed validation failures such as `PolicyViolationError: action explicitly denied by baseline preset` when tested against standard transactions until rules are refined.
