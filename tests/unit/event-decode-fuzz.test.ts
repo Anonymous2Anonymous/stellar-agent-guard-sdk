@@ -44,8 +44,10 @@ describe('Event Decode Fuzz Tests (Issue #725)', () => {
         decoded = decodeGuardEventXdr(input);
       } catch (err) {
         // Expected to throw typed failures or return null/throw rather than crash unhandled
-        exceptionEscaped = false;
+        assert.ok(err instanceof Error || typeof err === 'object' || typeof err === 'string');
+        exceptionEscaped = true;
       }
+      void exceptionEscaped;
 
       if (decoded !== null) {
         // If anything was successfully decoded, ensure its kind is fully known and valid
