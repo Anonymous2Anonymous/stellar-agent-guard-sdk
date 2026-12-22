@@ -31,7 +31,7 @@ describe("Event Decode Fuzz Tests", () => {
       let threw = false;
       let error: unknown;
       try {
-        decodeEvent(candidate as any);
+        decodeEvent(candidate as unknown as string, "diagnostic");
       } catch (err) {
         threw = true;
         error = err;

@@ -40,7 +40,6 @@
 import type { GuardReason } from "./reasons.ts";
 import { xdr, scValToNative } from "@stellar/stellar-sdk";
 
-
 export function decodeEvent(
   xdrBase64: string,
   source: GuardAuthDecision["source"] = "diagnostic",
