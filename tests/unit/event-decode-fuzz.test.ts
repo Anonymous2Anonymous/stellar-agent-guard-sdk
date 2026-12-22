@@ -1,10 +1,10 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert';
-import { decodeGuardEventXdr, decodeAuthDecision } from '../../src/events.js';
+import { decodeGuardEventXdr } from '../../src/events.js';
 
 describe('Event Decode Fuzz Tests', () => {
   it('handles malformed topic counts, invalid XDR, and truncated payloads deterministically', () => {
-    const seed = 1337;
+    const _seed = 1337;
     const seedCases = [
       '',
       'not-base64-at-all!!!',
