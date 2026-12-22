@@ -1,5 +1,8 @@
 # API reference
 
+<a id="reason-messages-issue-96"></a>
+<a id="describing-a-policy-issue-343"></a>
+
 The API reference is generated from `src/index.ts` with TypeDoc. Generated HTML is written to `docs/api/` and is not committed to git or included in the npm package.
 
 ## Regenerating the API reference

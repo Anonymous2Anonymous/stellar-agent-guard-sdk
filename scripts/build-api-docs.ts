@@ -1,20 +1,8 @@
-#!/usr/bin/env node
-/**
- * API documentation build (npm run docs:api).
- *
- * Builds the HTML API reference from the entry points in `typedoc.json` into
- * `docs/generated/api/` (git-ignored and kept out of the published package).
- * The same configuration enables documentation validation with
- * `treatWarningsAsErrors`, so an exported symbol without a JSDoc comment fails
- * the run instead of rendering an empty page.
- *
- * Usage:
- *   npm run docs:api
- */
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, resolve } from "node:path";
 import type * as tsTypes from "typescript";
+
 
 const requireFromHere = createRequire(import.meta.url);
 
@@ -107,15 +95,6 @@ function describeSymbolKind(symbol: tsTypes.Symbol, checker: tsTypes.TypeChecker
   if (flags & ts.SymbolFlags.Variable) return "Variable";
   if (flags & ts.SymbolFlags.Module) return "Namespace";
   return "Export";
-}
-
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
 }
 
 function renderDocumentation(docs: string): string {
@@ -261,5 +240,3 @@ ${body}
   writeFileSync(outputPath, html, "utf8");
   console.log(`API documentation written to ${outputPath}`);
 }
-
-main();
