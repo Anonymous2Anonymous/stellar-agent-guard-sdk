@@ -4,6 +4,16 @@ The Stellar Agent Guard SDK exposes the following public surface. For the narrat
 
 > **0.x API Policy & Deprecations:** During `0.x`, this package adheres to an **additive-only within minor** policy (`0.1.x` releases are additive and fixes only; breaking changes and deprecation removals occur only at minor boundaries like `0.2.0`). For full policy details, deprecation mechanics, and the tracking table, see [`deprecations.md`](deprecations.md). Release process and versioning checklist: [`releasing.md`](releasing.md).
 
+### Generated API reference
+
+The hand-written pages under `docs/api/` are the curated reference — options tables, usage guidance and safety notes. For the full, symbol-by-symbol HTML render of the public type surface, run:
+
+```bash
+npm run docs:api
+```
+
+The `docs:api` script reads the settings in `typedoc.json` and builds the HTML from `src/index.ts` into `docs/generated/api/`. That directory is git-ignored and is not part of the published package, so open `docs/generated/api/index.html` locally (or serve the folder with a static file server) rather than expecting a committed copy. The configuration validates documentation coverage, so it fails if any exported symbol lacks a JSDoc comment — add the comment, then re-run `npm run docs:api`.
+
 ### Policy JSON & schema validation
 
 - `policyToJson(policy)` / `policyFromJson(input)` (aliases `encodePolicyJson` / `decodePolicyJson`) and `POLICY_JSON_VERSION` — lossless JSON representation of a `PolicyConfig` with decimal-string integers, fixed key order and `PolicyDecodeError` paths. See [Policy JSON](api/policy-json.md).
