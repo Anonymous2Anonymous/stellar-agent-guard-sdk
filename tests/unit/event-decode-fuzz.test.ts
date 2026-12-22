@@ -50,7 +50,6 @@ describe("event decode fuzz", () => {
         } catch (err) {
           assert.ok(err instanceof Error, `Seed ${seed}: expected typed Error, got ${err}`);
         }
-
       }
     } catch (err) {
       assert.ok(err instanceof Error, `Seed ${seed}: any escaped failure must be a typed Error instance: ${err}`);
