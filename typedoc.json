@@ -1,14 +1,32 @@
 {
   "$schema": "https://typedoc.org/schema.json",
   "entryPoints": ["src/index.ts"],
+  "entryPointStrategy": "resolve",
   "out": "docs/api",
-  "readme": "none",
+  "tsconfig": "tsconfig.json",
+  "cleanOutputDir": false,
   "excludePrivate": true,
   "excludeInternal": true,
+  "excludeExternals": true,
+  "includeVersion": true,
+  "readme": "none",
+  "githubPages": false,
+  "treatWarningsAsErrors": true,
+  "requiredToBeDocumented": [
+    "Class",
+    "Interface",
+    "Function",
+    "Method",
+    "Property",
+    "TypeAlias",
+    "Enum",
+    "EnumMember",
+    "Variable",
+    "Constructor",
+    "Accessor"
+  ],
   "validation": {
-    "invalidLink": true,
     "notDocumented": true,
-    "notExported": true
-  },
-  "treatWarningsAsErrors": true
+    "invalidLink": true
+  }
 }
