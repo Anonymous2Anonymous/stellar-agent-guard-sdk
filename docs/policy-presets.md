@@ -1,21 +1,24 @@
 # Choosing a Policy Preset Safely
 
-When deploying guard policies, selecting the correct policy preset is essential for ensuring application security and correctness. This guide details each exported preset, its intended use case, the minimum required edits before production use, and the expected validation results.
+This guide outlines the available policy presets in `src/policy.ts`, their intended use cases, required edits before production deployment, and expected validation behavior.
 
-## Exported Presets Overview
+## Overview of Presets
 
-| Preset Name | Intended Use | Minimum Edits Before Production | Expected Validation Result (Deny-All Baseline) |
-| :--- | :--- | :--- | :--- |
-| `strict` | Production environments requiring zero-trust posture | Customize allowed signers and asset lists | Fails closed on any unlisted transaction or interaction |
-| `permissive` | Local development and diagnostic testnets | Review warning thresholds, restrict target contracts | Warns and logs, but permits unlisted paths |
-| `readonly` | Audit, simulation, and read-only observers | Restrict invocation methods to non-state-changing queries | Fails closed on any transaction proposing state modifications |
+| Preset Name | Intended Use Case | Description |
+|-------------|-------------------|-------------|
+| `deny-all` | Baseline security / Lockdown | Rejects all transactions by default. Useful as a strict lockdown or initial integration baseline. |
+| `permissive` | Local development / Testing | Allows all traffic. Never use this in production. |
+| `standard` | Typical user dApps | Balanced rules for normal token transfers and contract interactions. |
+
+## Expected Validation Failures for a Deny-All Baseline
+
+When evaluating a transaction against a pure `deny-all` baseline, you should expect validation to fail with a typed rejection:
+
+- Error code: `POLICY_DENIED` / `DENY_ALL_ACTIVE`
+- Description: The active policy preset explicitly denies all inbound operations.
 
 ## Minimum Edits Before Production Use
 
-1. **Signer Whitelisting**: Replace wildcard signers with explicit cryptographic public keys.
-2. **Asset Boundary Definition**: Declare exact asset contract IDs that the policy is permitted to touch.
-3. **Threshold Tuning**: Adjust rate limits and transaction value bounds to match your operational risk profile.
-
-## Validation Results
-
-Running `npm run check:docs` and validating against a deny-all baseline will produce expected validation rejections for any unconfigured policy vector, ensuring that safety invariants hold prior to deployment.
+1. **Replace Permissive Presets**: Ensure `permissive` is never referenced in production configuration.
+2. **Customize Allowlist**: Update allowed contract IDs and method selectors in the `standard` or custom policy definitions.
+3. **Validate Signatures**: Ensure correct threshold and signer policies are configured.
