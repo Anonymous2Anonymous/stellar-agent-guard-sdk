@@ -15,7 +15,7 @@ When deploying Stellar Agent Guard, choosing the right policy preset is crucial 
 When evaluating a strict or unconfigured deny-all baseline preset, expect validation to reject transactions with errors such as:
 
 ```ts
-import { evaluatePolicy } from "../src/policy";
+import { evaluatePolicy } from "../src/policy.js";
 
 // Example snippet checking expected deny-all behavior
 const result = evaluatePolicy({
