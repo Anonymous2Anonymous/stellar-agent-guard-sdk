@@ -51,7 +51,7 @@ describe('Event Decoding Fuzz Target (#725)', () => {
     ];
     for (const topics of badTopics) {
       const decision = decodeAuthDecision(topics, 'diagnostic');
-      assert.ok(decision === null || decision.result === 'allowed' || decision.result === 'denied');
+      assert.ok(decision === null || decision.result === 'allowed' || decision.result === 'blocked');
     }
   });
 });
