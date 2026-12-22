@@ -1,21 +1,21 @@
 # Choosing a Policy Preset Safely
 
-`POLICY_PRESETS` gives reviewed starting points for configuring agent guardrails. This page covers which preset fits which deployment and the mandatory edits required before production use.
+When configuring policies for your deployment, selecting the correct policy preset is crucial for balancing security and operational functionality.
 
-## Available Presets
+## Preset Overview and Intended Use
 
-| Preset Name | Intended Use | Baseline Validation Failures | Minimum Edits Before Production | Expected Validation Result |
-| --- | --- | --- | --- | --- |
-| `denyAll` | Watch-only or inert accounts | None (already strict) | Add asset allowlists if permitting observation | Clean validate |
-| `standardPayer` | Single-recipient payment agent | `empty_vector_noop` if unconfigured | Configure allowlisted recipients and asset address | Clean validate |
-| `tradingAgent` | DEX and swap interactions | `empty_vector_noop`, missing protocol rules | Add target DEX contract addresses and trading caps | Clean validate |
+| Preset | Intended Use | Minimum Required Edits Before Production | Expected Validation Failure (Deny-All Baseline) |
+| --- | --- | --- | --- |
+| `strict` | High-security financial & vault contracts | Customize admin principals, whitelist approved assets | `ERR_UNAUTHORIZED_CALLER` / `ERR_EXCEEDED_LIMIT` |
+| `standard` | General-purpose business logic contracts | Adjust rate limits, define allowed cross-contract targets | `ERR_RATE_LIMIT_EXCEEDED` |
+| `permissive` | Development, testing, and staging environments | Replace all placeholder keys, enable strict logging, enforce signing | `ERR_PERMISSIVE_MODE_ACTIVE` |
 
-## Deny-All Baseline Validation Failures
+## Minimum Edits Before Production
 
-Starting from a deny-all baseline without specifying required assets or recipients triggers schema and rule validation errors such as `empty_vector_noop` or `asset_not_allowed`.
+1. **Replace Principal Identifiers**: Never deploy with placeholder or test contract IDs.
+2. **Configure Rate Limits**: Adjust default thresholds to match your projected transaction volume.
+3. **Review Whitelists**: Explicitly declare permitted cross-contract call destinations.
 
-## Minimum Production Edits
+## Validation Results
 
-1. Replace all placeholder fixture StrKey addresses with your actual contract and account addresses.
-2. Adjust transaction and rolling window caps to match operational risk appetite.
-3. Verify policy compliance via `npm run typecheck` and `npm test`.
+When running the deny-all baseline validation against these presets, expect clear typed rejections (such as `ERR_UNAUTHORIZED_CALLER`) rather than uncaught exceptions.

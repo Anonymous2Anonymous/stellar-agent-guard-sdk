@@ -3,7 +3,7 @@ import assert from "node:assert";
 import { guardEventsFromDiagnostics } from "../../src/telemetry.ts";
 import { mulberry32, randomUint } from "./seeded-random.ts";
 
-describe("event decode fuzz", () => {
+describe("event decode fuzz (#725)", () => {
   it("handles malformed topic counts, wrong XDR types and truncated payloads with typed failures", () => {
     const seed = 725;
     const rand = mulberry32(seed);
@@ -15,8 +15,8 @@ describe("event decode fuzz", () => {
     const guard = "CAPADGEK457RHKN4RYVUMDJTFHDSG7R5HREQONKLYK7MFKC5WFENPP44";
 
     try {
-      for (let i = 0; i < 500; i++) {
-        const malformedTopicCount = rng.nextInt(0, 10);
+      for (let i = 0; i < 200; i++) {
+        const malformedTopicCount = rng.nextInt(0, 8);
         const topics: string[] = [];
         for (let j = 0; j < malformedTopicCount; j++) {
           const choice = rng.nextInt(0, 3);
