@@ -15,7 +15,7 @@ describe("decode event fuzz testing", () => {
       for (let t = 0; t < topicCount; t++) {
         const variant = rng();
         if (variant < 0.33) {
-          topics.push("not-base64-at-all!!!");
+          topics.push("not-base64-at-all!!");
         } else if (variant < 0.66) {
           topics.push(Buffer.from("random bytes").toString("base64"));
         } else {
@@ -56,5 +56,3 @@ describe("decode event fuzz testing", () => {
     }
   });
 });
-
-
