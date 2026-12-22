@@ -302,10 +302,27 @@ function parseEventXdr(
  * copy-paste must not be able to crash a long-running process.
  */
 export function decodeEvent(
-  topicXdr: string,
+  xdrBase64: string,
+  source: GuardAuthDecision["source"] = "diagnostic",
 ): GuardEvent | null {
-  // Implementation omitted or aliased to satisfy export requirements
-  return decodeGuardEventXdr(topicXdr) as unknown as GuardEvent;
+  const decision = decodeGuardEventXdr(xdrBase64, source);
+  if (decision !== null) {
+    return decision;
+  }
+  try {
+    if (typeof xdrBase64 !== "string" || xdrBase64.length === 0) return null;
+    const parsed = parseEventXdr(xdrBase64);
+    if (!parsed.ok) return null;
+    const event = parsed.event as { event?: { body?: unknown }; body?: { v0?: { data?: unknown }; value?: { v0?: { data?: unknown } } } };
+    const body = (event?.event?.body ?? event?.body) as { v0?: { data?: unknown }; value?: { v0?: { data?: unknown } } } | undefined;
+    const dataVal = body?.v0?.data ?? body?.value?.v0?.data;
+    if (dataVal !== undefined) {
+      return scValToNative(dataVal as xdr.ScVal) as GuardEvent;
+    }
+  } catch {
+    return null;
+  }
+  return null;
 }
 
 export function decodeGuardEventXdr(
