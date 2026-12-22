@@ -1,21 +1,17 @@
 # Choosing a Policy Preset Safely
 
-When configuring policies for your deployment, selecting the correct policy preset is crucial for balancing security and operational functionality.
+When configuring guards, selecting the appropriate policy preset is critical for balancing security and operational requirements.
 
-## Preset Overview and Intended Use
+## Preset Overview
 
 | Preset | Intended Use | Minimum Required Edits Before Production | Expected Validation Failure (Deny-All Baseline) |
-| --- | --- | --- | --- |
-| `strict` | High-security financial & vault contracts | Customize admin principals, whitelist approved assets | `ERR_UNAUTHORIZED_CALLER` / `ERR_EXCEEDED_LIMIT` |
-| `standard` | General-purpose business logic contracts | Adjust rate limits, define allowed cross-contract targets | `ERR_RATE_LIMIT_EXCEEDED` |
-| `permissive` | Development, testing, and staging environments | Replace all placeholder keys, enable strict logging, enforce signing | `ERR_PERMISSIVE_MODE_ACTIVE` |
+| :--- | :--- | :--- | :--- |
+| `strict` | High-value production vaults, treasury controls | Add explicit signer authorizations and whitelist trusted contract IDs | Denies all transactions lacking explicit whitelist match |
+| `balanced` | Standard applications, user-facing dApps | Configure rate limits and approved method selectors | Denies unlisted selectors and un-throttled burst calls |
+| `permissive` | Local development, testing sandboxes | Not recommended for production; restrict all keys before deployment | Warns on unrestricted access and wildcard signers |
 
 ## Minimum Edits Before Production
 
-1. **Replace Principal Identifiers**: Never deploy with placeholder or test contract IDs.
-2. **Configure Rate Limits**: Adjust default thresholds to match your projected transaction volume.
-3. **Review Whitelists**: Explicitly declare permitted cross-contract call destinations.
-
-## Validation Results
-
-When running the deny-all baseline validation against these presets, expect clear typed rejections (such as `ERR_UNAUTHORIZED_CALLER`) rather than uncaught exceptions.
+1. Replace any wildcard signers with exact public keys.
+2. Bind rate limits to realistic network throughput.
+3. Verify that all expected event topics and payload schemas match the target contract deployments.

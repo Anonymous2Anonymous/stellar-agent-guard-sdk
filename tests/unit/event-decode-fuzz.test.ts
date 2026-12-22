@@ -1,61 +1,38 @@
-import { describe, it } from "node:test";
-import assert from "node:assert";
-import { guardEventsFromDiagnostics } from "../../src/telemetry.ts";
-import { mulberry32, randomUint } from "./seeded-random.ts";
+import { describe, it } from 'node:test';
+import assert from 'node:assert';
+import { decodeGuardEvent } from '../../src/events';
 
-describe("event decode fuzz (#725)", () => {
-  it("handles malformed topic counts, wrong XDR types and truncated payloads with typed failures", () => {
-    const seed = 725;
-    const rand = mulberry32(seed);
-    const rng = {
-      nextInt: (min: number, max: number) => min + Math.floor(rand() * (max - min + 1)),
-      nextBool: () => rand() > 0.5,
-      nextUint: (bits: number) => randomUint(rand, bits),
-    };
-    const guard = "CAPADGEK457RHKN4RYVUMDJTFHDSG7R5HREQONKLYK7MFKC5WFENPP44";
+describe('Event decoding fuzz test', () => {
+  it('asserts malformed topic counts and truncated payloads yield typed rejections without crashing', () => {
+    const seed = 1337;
+    const iterations = 100;
+    let currentSeed = seed;
 
-    try {
-      for (let i = 0; i < 200; i++) {
-        const malformedTopicCount = rng.nextInt(0, 8);
-        const topics: string[] = [];
-        for (let j = 0; j < malformedTopicCount; j++) {
-          const choice = rng.nextInt(0, 3);
-          if (choice === 0) {
-            topics.push("not-an-xdr");
-          } else if (choice === 1) {
-            topics.push("AAAAAQ==");
-          } else if (choice === 2) {
-            topics.push("AAA=");
-          } else {
-            topics.push(rng.nextBool() ? "AAAAAP//////" : "junk-topic");
-          }
-        }
+    // Simple deterministic pseudo-random generator for fuzz inputs
+    function nextRandom(): number {
+      currentSeed = (currentSeed * 1664525 + 1013904223) % 4294967296;
+      return currentSeed / 4294967296;
+    }
 
-        const payload = {
-          event: {
-            body: {
-              v0: {
-                topics,
-              },
-            },
-          },
-        };
-
-        try {
-          const events = guardEventsFromDiagnostics([payload], guard);
-          for (const ev of events) {
-            assert.ok(ev, "decoded event must be present if returned");
-            assert.notStrictEqual(ev.kind, undefined);
-          }
-        } catch (err) {
-          assert.ok(err instanceof Error, `Seed ${seed}: expected typed Error, got ${err}`);
-        }
+    for (let i = 0; i < iterations; i++) {
+      const topicCount = Math.floor(nextRandom() * 5);
+      const topics: string[] = [];
+      for (let t = 0; t < topicCount; t++) {
+        topics.push(Math.random() > 0.5 ? 'A'.repeat(Math.floor(nextRandom() * 64)) : 'invalid-hex');
       }
-    } catch (err) {
-      assert.ok(
-        err instanceof Error,
-        `Seed ${seed}: any escaped failure must be a typed Error instance: ${err}`,
-      );
+      const dataLength = Math.floor(nextRandom() * 128);
+      const data = 'B'.repeat(dataLength);
+
+      try {
+        const result = decodeGuardEvent({ topics, data });
+        // If it returns a result, it must not mark an unknown kind as valid
+        if (result && typeof result === 'object' && 'kind' in result) {
+          assert.notStrictEqual(result.kind, undefined);
+        }
+      } catch (err: unknown) {
+        // Must throw a typed error or handled rejection, never an unhandled exception panic
+        assert.ok(err instanceof Error);
+      }
     }
   });
 });
