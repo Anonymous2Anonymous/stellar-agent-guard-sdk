@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert';
-import { decodeGuardEvent } from '../../src/events.js';
+import { decodeGuardEventXdr } from '../../src/events.js';
 
 describe('Event Decoding Seeded Fuzz Tests (#725)', () => {
   it('handles malformed topics, wrong XDR types, and truncated payloads safely with deterministic seed', () => {
@@ -26,7 +26,8 @@ describe('Event Decoding Seeded Fuzz Tests (#725)', () => {
       }
 
       try {
-        const result = decodeGuardEvent({ topics, data: bytes });
+        const base64Str = Buffer.from(bytes).toString('base64');
+        const result = decodeGuardEventXdr(base64Str, 'diagnostic');
         // If it successfully decodes, it must have a valid typed structure and never an unknown kind marked valid
         if (result && typeof result === 'object' && 'kind' in result) {
           assert.strictEqual(typeof (result as { kind: unknown }).kind, 'string');
