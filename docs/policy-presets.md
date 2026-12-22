@@ -1,17 +1,17 @@
 # Choosing a Policy Preset Safely
 
-This guide outlines the available policy presets in the SDK, their intended use cases, required edits before production deployment, and expected validation behavior.
+When deploying guard policies, selecting the correct policy preset is critical for ensuring security and correctness. This guide outlines the available policy presets, their intended use cases, required edits before production, and expected validation behavior.
 
 ## Preset Overview
 
-| Preset | Intended Use | Minimum Edits Before Production | Expected Validation Result (Deny-All Baseline) |
-| --- | --- | --- | --- |
-| `strict` | High-value mainnet contracts | Review and restrict all allowlists; set explicit multisig signers. | Passes strict static checks; fails if any wildcard or unpinned address is present. |
-| `standard` | Typical DApp deployments | Configure token contract allowlists; verify rate-limit parameters. | Warns on wildcard signers; requires explicit resource bounds. |
-| `permissive` | Local development and testnets only | Do **not** use in production. Must replace with `standard` or `strict`. | Fails production readiness check with unpinned target warnings. |
+| Preset | Intended Use | Minimum Production Edits | Expected Validation (Deny-All Baseline) |
+| :--- | :--- | :--- | :--- |
+| `strict` | High-value vaults, production gateways | Customize allowed signers, narrow asset bounds | Denies all transactions by default unless explicit rules permit |
+| `permissive` | Development, local testing, staging mocks | Replace wildcard addresses, enforce strict thresholds | Allows unverified flows with warnings until rules are tightened |
+| `readOnly` | Monitoring nodes, auditors, telemetry services | Lock down telemetry endpoints, disable state modifications | Rejects any state-changing invocation or transaction |
 
-## Production Readiness Checklist
+## Minimum Edits Before Production
 
-1. Replace any `permissive` preset usage with `standard` or `strict`.
-2. Ensure all contract addresses are explicitly pinned rather than using wildcards.
-3. Validate the configuration via `npm run typecheck` and test suites.
+1. **Replace Wildcards**: Ensure no `*` or zero-address wildcards remain in signer lists or asset filters.
+2. **Enforce Thresholds**: Set explicit multi-signature or approval thresholds appropriate for the deployment risk profile.
+3. **Validate Rules**: Run `npm run typecheck` and verify that all policy rules validate correctly against the expected baseline.
