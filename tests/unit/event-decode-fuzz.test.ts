@@ -1,8 +1,8 @@
 import { describe, it } from "node:test";
 import assert from "node:assert";
-import { decodeGuardEventXdr } from "../../src/events.ts";
+import { decodeEvent } from "../../src/events.ts";
 
-describe("Event Decoding Fuzz Tests", () => {
+describe("Event Decoding Fuzz Tests (Issue #725)", () => {
   const SEED = 1337;
 
   it("asserts malformed topic counts and truncated payloads yield typed rejections without crashing (Seed: 1337)", () => {
@@ -24,7 +24,7 @@ describe("Event Decoding Fuzz Tests", () => {
       const data = "B".repeat(dataLength);
 
       try {
-        const result = decodeGuardEventXdr(data);
+        const result = decodeEvent(data);
         if (result && typeof result === "object" && "kind" in result) {
           assert.notStrictEqual((result as { kind: unknown }).kind, undefined);
         }

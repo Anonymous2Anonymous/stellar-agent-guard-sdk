@@ -44,11 +44,11 @@ export function decodeEvent(
   xdrBase64: string,
   source: GuardAuthDecision["source"] = "diagnostic",
 ): GuardEvent | null {
-  const decision = decodeGuardEventXdr(xdrBase64, source);
-  if (decision !== null) {
-    return decision;
-  }
   try {
+    const decision = decodeGuardEventXdr(xdrBase64, source);
+    if (decision !== null) {
+      return decision;
+    }
     if (typeof xdrBase64 !== "string" || xdrBase64.length === 0) return null;
     const parsed = parseEventXdr(xdrBase64);
     if (!parsed.ok) return null;
