@@ -1,17 +1,17 @@
 # Choosing a Policy Preset Safely
 
-This guide outlines the intended use cases, required edits, and expected validation results for each policy preset provided by the SDK.
+This guide outlines the available policy presets in the SDK, their intended use cases, required edits before production deployment, and the validation results you should expect.
 
 ## Overview of Presets
 
-| Preset | Intended Use | Minimum Edits Required | Expected Deny-All Baseline Validation ||
-|---|---|---|---||
-| `deny-all` | Initial sandbox baseline, test harnesses | None (rejects everything) | Fails closed on all incoming transaction evaluations with `policy_violation` ||
-| `permissive-dev` | Local development, testing without gas constraints | Add authorized signer keys, configure per-transaction limits | Allows transactions meeting signature criteria; rejects malformed intents ||
-| `production-standard` | Mainnet production deployments | Set strict rate limits, whitelist authorized contract addresses, define explicit multi-sig thresholds | Enforces strict block validation, failing on any unlisted contract interaction ||
+| Preset | Intended Use | Required Edits Before Production | Expected Validation Result (Deny-All Baseline) |
+| :--- | :--- | :--- | :--- |
+| `strict` | High-value production mainnet contracts | Review and scope authorized signers, tighten time bounds, verify target contract whitelists | Fails with strict assertion errors if any untrusted hook or wildcard signer is present |
+| `balanced` | Standard production deployments and dApps | Define explicit resource limits, update allowed callers, remove default testnet keys | Fails unless explicit contract allowances and fee caps are provided |
+| `permissive` | Local development, sandbox testing, prototyping | Complete rewrite or migration to `balanced` / `strict` before staging/production | Fails production readiness checks with warnings on open wildcards |
 
 ## Minimum Edits Before Production
 
-1. Replace test keys with verified ledger signers.
-2. Configure explicit transaction value caps.
-3. Verify that audit logging is active.
+1. **Signer Whitelists**: Replace any wildcard or testnet public keys with hardened operational keys.
+2. **Resource & Time Bounds**: Set strict expiration windows and tight resource consumption caps.
+3. **Target Validation**: Explicitly enumerate allowed contract IDs; never rely on open routing presets in production environments.

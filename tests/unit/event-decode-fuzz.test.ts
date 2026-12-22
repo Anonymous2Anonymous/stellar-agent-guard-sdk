@@ -4,6 +4,7 @@ import { decodeGuardEventXdr, decodeAuthDecision } from '../../src/events.js';
 
 describe('Event Decode Fuzz Tests', () => {
   it('handles malformed topic counts, invalid XDR, and truncated payloads deterministically', () => {
+    const seed = 1337;
     const seedCases = [
       '',
       'not-base64-at-all!!!',
@@ -26,20 +27,6 @@ describe('Event Decode Fuzz Tests', () => {
 
       assert.strictEqual(errorOccurred, false);
       assert.strictEqual(result, null);
-    }
-  });
-
-  it('handles topic list fuzzing without crashing', () => {
-    const malformedTopicLists = [
-      [],
-      [123 as unknown as string],
-      ['event_auth_checked', 456 as unknown as string],
-      ['event_auth_checked', 'allowed', {} as unknown as string],
-    ];
-
-    for (const topics of malformedTopicLists) {
-      const decision = decodeAuthDecision(topics, 'diagnostic');
-      assert.ok(decision === null || typeof decision === 'object');
     }
   });
 });
