@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert';
-import { decodeGuardEvent } from '../../src/events.js';
+import { decodeGuardEventXdr } from '../../src/events.js';
 
 describe('Event Decoding Seeded Fuzz Tests (#725)', () => {
   const SEED = 1337;
@@ -28,10 +28,10 @@ describe('Event Decoding Seeded Fuzz Tests (#725)', () => {
       const fakePayloadBuffer = Buffer.alloc(Math.floor(r3 * 64));
 
       try {
-        const result = decodeGuardEvent({
-          topics: fakeTopics as any,
-          data: { toXdr: () => fakePayloadBuffer } as any
-        });
+        const result = decodeGuardEventXdr(
+          fakeTopics as any,
+          'diagnostic'
+        );
 
         // If decodeGuardEvent returns a result, verify it is never marked valid with unknown kind
         if (result && typeof result === 'object' && 'kind' in result) {
