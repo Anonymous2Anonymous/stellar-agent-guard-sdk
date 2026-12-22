@@ -2,21 +2,21 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert';
 import { decodeGuardEventXdr, decodeAuthDecision } from '../../src/events.js';
 
-describe('Event Decoding Fuzz Tests (#725)', () => {
+describe('Event Decoding Fuzz Tests', () => {
   const SEED = 1337;
-  const iterations = 100;
 
   function pseudoRandomBytes(seed: number, length: number): Uint8Array {
-    const buf = new Uint8Array(length);
-    let state = seed;
+    const arr = new Uint8Array(length);
+    let s = seed;
     for (let i = 0; i < length; i++) {
-      state = (state * 1664525 + 1013904223) % 4294967296;
-      buf[i] = state & 0xff;
+      s = (s * 1103515245 + 12345) & 0x7fffffff;
+      arr[i] = s % 256;
     }
-    return buf;
+    return arr;
   }
 
   it('runs fixed number of cases with printed seed on failure and never crashes on malformed input', () => {
+    const iterations = 100;
     for (let i = 0; i < iterations; i++) {
       const malformedData = pseudoRandomBytes(SEED + i, 64);
       try {
