@@ -41,11 +41,16 @@ describe("event decode fuzz", () => {
           },
         };
 
-        const events = guardEventsFromDiagnostics([payload], guard);
-        for (const ev of events) {
-          assert.ok(ev, "decoded event must be present if returned");
-          assert.notStrictEqual(ev.kind, undefined);
+        try {
+          const events = guardEventsFromDiagnostics([payload], guard);
+          for (const ev of events) {
+            assert.ok(ev, "decoded event must be present if returned");
+            assert.notStrictEqual(ev.kind, undefined);
+          }
+        } catch (err) {
+          assert.ok(err instanceof Error, `Seed ${seed}: expected typed Error, got ${err}`);
         }
+
       }
     } catch (err) {
       assert.ok(err instanceof Error, `Seed ${seed}: any escaped failure must be a typed Error instance: ${err}`);
