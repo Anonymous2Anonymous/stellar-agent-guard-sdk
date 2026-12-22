@@ -1,17 +1,17 @@
 # Choosing a Policy Preset Safely
 
-This guide outlines the available policy presets in the SDK, their intended use cases, required edits before production, and expected validation results.
+This guide outlines the available policy presets in `src/policy.ts`, their intended use cases, minimum required edits before production deployment, and the validation outcomes you should expect.
 
-## Overview of Presets
+## Available Presets
 
-| Preset | Intended Use | Minimum Edits Before Production | Expected Validation Result (Deny-All Baseline) |
-| --- | --- | --- | --- |
-| `strict` | Production highest-security environments | Review and restrict specific asset allowances | Passes with zero unreviewed warnings |
-| `permissive` | Local development and staging | Replace all wildcard signers and permissive rules | Fails validation with unconstrained signer warnings |
-| `default` | Standard baseline deployments | Add explicit timeout and rate-limit rules | Fails validation on missing production audit log config |
+| Preset | Intended Use | Minimum Edits Before Production | Expected Baseline Validation Result |
+|---|---|---|---|
+| `denyAll` | Strict baseline / testing | Add explicit allow rules for required contracts and methods | Deny all calls with `policy_denied` |
+| `permissive` | Development / local testing | Replace wildcard allow rules with explicit signer/contract permissions | Pass with warnings about unconstrained scopes |
+| `standard` | Production standard agent | Configure specific per-tx and per-interval caps, approve trusted caller accounts | Pass when within authorized caps and caller lists |
 
-## Required Edits Before Production
+## Minimum Edits Before Production
 
-1. Replace any development or test signers with production hardware keys or multi-sig signers.
-2. Ensure rate-limiting and maximum gas bounds are explicitly set.
-3. Validate the configuration using `npm run typecheck` and the SDK validation utilities.
+1. **Review and replace wildcards**: Never deploy `permissive` or unmodified baseline templates without bounding contract IDs.
+2. **Configure rate and value caps**: Ensure numerical thresholds match operational risk tolerances.
+3. **Test with strict validation**: Run `npm run typecheck` and verify simulation outcomes locally.

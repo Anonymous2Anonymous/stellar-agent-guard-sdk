@@ -1,34 +1,58 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert';
-import { decodeGuardEventXdr } from '../../src/events.js';
+import { decodeGuardEventXdr, decodeAuthDecision } from '../../src/events.js';
 
-describe('Event Decode Fuzz Tests', () => {
-  it('handles malformed topic counts, wrong XDR types, and truncated payloads with typed rejections', () => {
+describe("Event Decoding Fuzz Target (#725)", () => {
+  it("handles malformed topics, wrong XDR types, and truncated payloads robustly", () => {
     const seed = 1337;
-    const iterations = 200;
-
-    let current = seed;
+    let rngState = seed;
     const nextRandom = () => {
-      current = (current * 1103515245 + 12345) % 0x80000000;
-      return current / 0x80000000;
+      rngState = (rngState * 1664525 + 1013904223) & 0xffffffff;
+      return rngState >>> 0;
     };
 
-    for (let i = 0; i < iterations; i++) {
-      const randomLen = Math.floor(nextRandom() * 128);
-      const bytes = new Uint8Array(randomLen);
-      for (let j = 0; j < randomLen; j++) {
-        bytes[j] = Math.floor(nextRandom() * 256);
-      }
-      const fakeString = Buffer.from(bytes).toString('base64');
+    const corpus: string[] = [
+      "",
+      "not-base64!!",
+      "AAAA	",
+      "AAAAgAAAAAAAAA==",
+      "AAAA𐀀",
+      Buffer.from("arbitrary garbage bytes").toString("base64"),
+    ];
 
-      try {
-        const result = decodeGuardEventXdr(fakeString, 'diagnostic');
-        if (result !== null && result !== undefined) {
-          assert.strictEqual(typeof result, 'object');
-        }
-      } catch (err: unknown) {
-        assert.ok(err instanceof Error);
+    for (let i = 0; i < 200; i++) {
+      const len = nextRandom() % 64;
+      const bytes = new Uint8Array(len);
+      for (let j = 0; j < len; j++) {
+        bytes[j] = nextRandom() & 0xff;
       }
+      corpus.push(Buffer.from(bytes).toString("base64"));
+    }
+
+    for (const item of corpus) {
+      let errorThrown = false;
+      let result: unknown = null;
+      try {
+        result = decodeGuardEventXdr(item, "diagnostic");
+      } catch {
+        errorThrown = true;
+      }
+      assert.strictEqual(errorThrown, false);
+      assert.ok(result === null || typeof result === 'object');
+    }
+  });
+
+  it("rejects malformed topic lists without exceptions", () => {
+    const badTopics: string[][] = [
+      [],
+      ["unknown_topic"],
+      ["event_auth_checked"],
+      ["event_auth_checked", "invalid_result"],
+      ["event_auth_checked", "allowed", ""],
+    ];
+    for (const topics of badTopics) {
+      const decision = decodeAuthDecision(topics, 'diagnostic');
+      assert.ok(decision === null || decision.result === 'allowed');
     }
   });
 });
