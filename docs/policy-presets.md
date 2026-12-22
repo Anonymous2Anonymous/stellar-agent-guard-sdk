@@ -1,15 +1,17 @@
 # Choosing a Policy Preset Safely
 
-This guide outlines the available policy presets, their intended use cases, required edits before production, and expected validation behavior.
+This guide outlines the available policy presets in the SDK, their intended use cases, required edits before production, and expected validation results.
 
-## Preset Overview
+## Overview of Presets
 
-| Preset | Intended Use | Minimum Edits Before Production | Expected Validation Behavior |
+| Preset | Intended Use | Minimum Edits Before Production | Expected Validation Result (Deny-All Baseline) |
 | --- | --- | --- | --- |
-| `strict` | High-security mainnet deployments | Review allowed signers and asset lists | Denies unlisted assets and unsigned transactions |
-| `moderate` | Standard commercial apps | Configure rate limits and trusted accounts | Rejects high-value calls without secondary confirmation |
-| `permissive` | Local development and staging | Replace wildcard rules with explicit allowlists | Warns on unconstrained routing |
+| `strict` | Production highest-security environments | Review and restrict specific asset allowances | Passes with zero unreviewed warnings |
+| `permissive` | Local development and staging | Replace all wildcard signers and permissive rules | Fails validation with unconstrained signer warnings |
+| `default` | Standard baseline deployments | Add explicit timeout and rate-limit rules | Fails validation on missing production audit log config |
 
-## Deny-All Baseline Validation
+## Required Edits Before Production
 
-When starting from a strict or deny-all baseline, expect validation failures such as `ERR_POLICY_DENIED` on any unconfigured contract invocation or asset transfer. Ensure you explicitly permit required interactions.
+1. Replace any development or test signers with production hardware keys or multi-sig signers.
+2. Ensure rate-limiting and maximum gas bounds are explicitly set.
+3. Validate the configuration using `npm run typecheck` and the SDK validation utilities.

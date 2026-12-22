@@ -28,12 +28,10 @@ describe('Event Decoding Seeded Fuzz Tests (#725)', () => {
       try {
         const base64Str = Buffer.from(bytes).toString('base64');
         const result = decodeGuardEventXdr(base64Str, 'diagnostic');
-        // If it successfully decodes, it must have a valid typed structure and never an unknown kind marked valid
         if (result && typeof result === 'object' && 'kind' in result) {
           assert.strictEqual(typeof (result as { kind: unknown }).kind, 'string');
         }
       } catch (err) {
-        // Every malformed input must yield a typed rejection or handled error, never an unhandled exception escape
         assert.ok(err !== undefined);
       }
     }
