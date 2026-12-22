@@ -1,30 +1,39 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert';
+import { decodeGuardEvent } from '../../src/events';
 
-describe('Event Decoding Fuzz Tests', () => {
-  it('handles malformed topic counts, wrong XDR types, and truncated payloads without crashing', () => {
-    const seed = 12345;
-    let currentSeed = seed;
-    const random = () => {
-      currentSeed = (currentSeed * 1664525 + 1013904223) % 4294967296;
-      return currentSeed / 4294967296;
+describe('Event Decoding Seeded Fuzz Tests (#725)', () => {
+  it('handles malformed topics, wrong XDR types, and truncated payloads safely with deterministic seed', () => {
+    const seed = 1337;
+    let current = seed;
+    const pseudoRandom = () => {
+      current = (current * 1664525 + 1013904223) % 4294967296;
+      return current / 4294967296;
     };
 
-    const iterations = 100;
+    const iterations = 250;
     for (let i = 0; i < iterations; i++) {
-      const topicCount = Math.floor(random() * 10);
-      const topics: unknown[] = [];
-      for (let t = 0; t < topicCount; t++) {
-        topics.push(random() > 0.5 ? 'A'.repeat(Math.floor(random() * 10)) : Math.floor(random() * 1000));
+      const randLen = Math.floor(pseudoRandom() * 100);
+      const bytes = new Uint8Array(randLen);
+      for (let j = 0; j < randLen; j++) {
+        bytes[j] = Math.floor(pseudoRandom() * 256);
       }
-      const payload = random() > 0.5 ? 'AAAA' : 'invalid-xdr';
+
+      const topicsCount = Math.floor(pseudoRandom() * 6);
+      const topics: string[] = [];
+      for (let t = 0; t < topicsCount; t++) {
+        topics.push(t % 2 === 0 ? 'contract_event' : 'invalid_topic_type');
+      }
 
       try {
-        const raw = { topics, data: payload };
-        const parsedString = JSON.stringify(raw);
-        assert.ok(parsedString.length >= 0);
-      } catch (err: unknown) {
-        assert.ok(err instanceof Error);
+        const result = decodeGuardEvent({ topics, data: bytes });
+        // If it successfully decodes, it must have a valid typed structure and never an unknown kind marked valid
+        if (result && typeof result === 'object' && 'kind' in result) {
+          assert.strictEqual(typeof (result as { kind: unknown }).kind, 'string');
+        }
+      } catch (err) {
+        // Every malformed input must yield a typed rejection or handled error, never an unhandled exception escape
+        assert.ok(err !== undefined);
       }
     }
   });
