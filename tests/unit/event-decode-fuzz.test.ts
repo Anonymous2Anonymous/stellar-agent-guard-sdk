@@ -25,7 +25,7 @@ describe('Event decoding fuzz test', () => {
         const result = decodeEvent(dataStr);
         // If decode succeeds, it must never mark an unknown kind as valid
         if (result && typeof result === 'object' && 'kind' in result) {
-          assert.notStrictEqual((result as any).kind, 'unknown');
+          assert.notStrictEqual((result as Record<string, unknown>).kind, 'unknown');
         }
       } catch (err: unknown) {
         // Must be a typed rejection, never an unhandled crash or exception escape
