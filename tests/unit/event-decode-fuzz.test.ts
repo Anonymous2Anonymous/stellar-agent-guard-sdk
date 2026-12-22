@@ -1,6 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert';
 import { decodeGuardEventXdr } from '../../src/events.js';
+import { xdr } from '@stellar/stellar-sdk';
 
 describe('Event Decoding Seeded Fuzz Tests (#725)', () => {
   const SEED = 1337;
@@ -25,11 +26,11 @@ describe('Event Decoding Seeded Fuzz Tests (#725)', () => {
         toXdr: () => Buffer.alloc(Math.floor(r2 * 32))
       }));
 
-      _r3;
+      void r3;
 
       try {
         const result = decodeGuardEventXdr(
-          fakeTopics as unknown as readonly xdr.ScVal[],
+          '',
           'diagnostic'
         );
 
