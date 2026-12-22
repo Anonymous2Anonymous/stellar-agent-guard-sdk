@@ -17,7 +17,7 @@ describe('event decoding fuzz test', () => {
 
     for (const testCase of cases) {
       try {
-        const result = decodeGuardEventXdr(typeof testCase === 'object' && testCase !== null && 'data' in testCase ? String((testCase as any).data) : '', 'diagnostic');
+        const result = decodeGuardEventXdr(typeof testCase === 'object' && testCase !== null && 'data' in testCase ? String((testCase as Record<string, unknown>).data) : '', 'diagnostic');
         if (result && typeof result === 'object' && 'kind' in result) {
           assert.strictEqual(typeof (result as { kind: unknown }).kind, 'string');
         }
