@@ -14,7 +14,7 @@ describe('Event decoding fuzz test', () => {
     const iterations = 200;
     for (let i = 0; i < iterations; i++) {
       const topicCount = Math.floor(random() * 5);
-      const topics: any[] = [];
+      const topics: unknown[] = [];
       for (let t = 0; t < topicCount; t++) {
         topics.push(random() > 0.5 ? 'A'.repeat(Math.floor(random() * 20)) : 123);
       }
@@ -27,7 +27,7 @@ describe('Event decoding fuzz test', () => {
         if (result && typeof result === 'object' && 'kind' in result) {
           assert.notStrictEqual((result as any).kind, 'unknown');
         }
-      } catch (err: any) {
+      } catch (err: unknown) {
         // Must be a typed rejection, never an unhandled crash or exception escape
         assert.ok(err instanceof Error);
         assert.ok(err.message);
