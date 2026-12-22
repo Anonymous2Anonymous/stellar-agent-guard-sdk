@@ -248,3 +248,5 @@ ${body}
   writeFileSync(outputPath, html, "utf8");
   console.log(`API documentation written to ${outputPath}`);
 }
+
+main();
