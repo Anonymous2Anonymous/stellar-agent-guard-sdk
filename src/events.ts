@@ -37,9 +37,32 @@
  *      its name; the unix-second timestamp arrives as event **data**, not as a
  *      topic: `data = { at: u64 }`.
  */
-import { scValToNative, xdr } from "@stellar/stellar-sdk";
 import type { GuardReason } from "./reasons.ts";
+import { scValToNative, xdr } from "@stellar/stellar-sdk";
 
+export function decodeEvent(
+  xdrBase64: string,
+  source: GuardAuthDecision["source"] = "diagnostic",
+): GuardEvent | null {
+  const decision = decodeGuardEventXdr(xdrBase64, source);
+  if (decision !== null) {
+    return decision;
+  }
+  try {
+    if (typeof xdrBase64 !== "string" || xdrBase64.length === 0) return null;
+    const parsed = parseEventXdr(xdrBase64);
+    if (!parsed.ok) return null;
+    const event = parsed.event as { event?: { body?: unknown }; body?: { v0?: { data?: unknown }; value?: { v0?: { data?: unknown } } } };
+    const body = (event?.event?.body ?? event?.body) as { v0?: { data?: unknown }; value?: { v0?: { data?: unknown } } } | undefined;
+    const dataVal = body?.v0?.data ?? body?.value?.v0?.data;
+    if (dataVal !== undefined) {
+      return scValToNative(dataVal as xdr.ScVal) as GuardEvent;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
 export const GUARD_EVENT_TOPICS = {
   /** Every policy decision, in-path and pre-flight. */
   authChecked: "event_auth_checked",
@@ -68,6 +91,8 @@ export type GuardAuthResult = (typeof GUARD_AUTH_RESULTS)[keyof typeof GUARD_AUT
  * arrives from an enforced simulation's diagnostic events rather than from a
  * ledger.
  */
+export type GuardEvent = Record<string, unknown> | GuardAuthDecision;
+
 export interface GuardAuthDecision {
   result: GuardAuthResult;
   reason: GuardReason | null;
@@ -86,6 +111,10 @@ export interface GuardAuthDecision {
  * documentation's un-prefixed `auth_checked` is intentionally *not* accepted:
  * tolerating both would hide exactly the drift this module exists to catch.
  */
+export function decodeAuthDecision(
+  topics: readonly string[],
+  source: GuardAuthDecision["source"],
+): GuardAuthDecision | null;
 export function decodeAuthDecision(
   topics: readonly string[],
   source: GuardAuthDecision["source"],
@@ -295,6 +324,7 @@ function parseEventXdr(
  * decision. That is documented behaviour: fixture checks and operator
  * copy-paste must not be able to crash a long-running process.
  */
+
 export function decodeGuardEventXdr(
   xdrBase64: string,
   source: GuardAuthDecision["source"] = "diagnostic",
