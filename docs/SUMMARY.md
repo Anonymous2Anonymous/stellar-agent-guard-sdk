@@ -20,6 +20,7 @@
   * [Policy JSON](api/policy-json.md)
   * [Policy Schema Validation](api/policy-schema.md)
 * [Policy Cookbook](policy-cookbook.md)
+* [Choosing a Policy Preset Safely](policy-presets-guide.md)
 * [Running an Agent 24/7](agent-runtime.md)
 * [Admin Incident Runbook](admin-incident-runbook.md)
 * [Production Readiness Checklist](production-readiness.md)
