@@ -4,6 +4,7 @@ import { decodeGuardEventXdr, decodeAuthDecision } from '../../src/events.js';
 
 describe('Event Decoding Fuzz Tests (#725)', () => {
   const SEED = 1337;
+  const iterations = 100;
 
   function pseudoRandomBytes(seed: number, length: number): Uint8Array {
     const buf = new Uint8Array(length);
@@ -16,7 +17,6 @@ describe('Event Decoding Fuzz Tests (#725)', () => {
   }
 
   it('runs fixed number of cases with printed seed on failure and never crashes on malformed input', () => {
-    const iterations = 100;
     for (let i = 0; i < iterations; i++) {
       const malformedData = pseudoRandomBytes(SEED + i, 64);
       try {

@@ -1,24 +1,21 @@
 # Choosing a Policy Preset Safely
 
-This guide outlines the available policy presets in `src/policy.ts`, their intended use cases, required edits before production deployment, and expected validation behavior.
+When deploying guard policies, selecting the appropriate policy preset is critical to production safety. This guide covers the available presets, their intended use cases, required edits before production, and expected validation behavior.
 
-## Overview of Presets
+## Preset Overview
 
-| Preset Name | Intended Use Case | Description |
-|-------------|-------------------|-------------|
-| `deny-all` | Baseline security / Lockdown | Rejects all transactions by default. Useful as a strict lockdown or initial integration baseline. |
-| `permissive` | Local development / Testing | Allows all traffic. Never use this in production. |
-| `standard` | Typical user dApps | Balanced rules for normal token transfers and contract interactions. |
+| Preset | Intended Use | Required Edits Before Production | Expected Validation Behavior |
+| :--- | :--- | :--- | :--- |
+| `deny-all` | Initial baseline / lockdown | Configure explicit allow rules for required contracts and methods | Fails validation with deny-all violations if used without adjustments |
+| `permissive-audit` | Non-blocking telemetry and migration monitoring | Elevate audit actions to block before enabling in write paths | Passes validation but logs warnings for unreviewed rules |
+| `standard-guarded` | Standard production deployment | Replace placeholder signers and adjust rate limits | Passes validation once signers and thresholds are verified |
 
-## Expected Validation Failures for a Deny-All Baseline
+## Minimum Edits Before Production
 
-When evaluating a transaction against a pure `deny-all` baseline, you should expect validation to fail with a typed rejection:
+1. Replace any placeholder administrator keys and public key lists.
+2. Adjust rate limit windows and thresholds to match expected operational load.
+3. Ensure that all critical transaction types are covered by explicit rules rather than relying solely on default-allow behavior.
 
-- Error code: `POLICY_DENIED` / `DENY_ALL_ACTIVE`
-- Description: The active policy preset explicitly denies all inbound operations.
+## Validation Expectations
 
-## Minimum Edits Before Production Use
-
-1. **Replace Permissive Presets**: Ensure `permissive` is never referenced in production configuration.
-2. **Customize Allowlist**: Update allowed contract IDs and method selectors in the `standard` or custom policy definitions.
-3. **Validate Signatures**: Ensure correct threshold and signer policies are configured.
+A deny-all baseline will produce explicit validation failures when tested against standard transactions until the necessary allow rules are added.
