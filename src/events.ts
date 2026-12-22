@@ -37,8 +37,8 @@
  *      its name; the unix-second timestamp arrives as event **data**, not as a
  *      topic: `data = { at: u64 }`.
  */
-import { scValToNative, xdr } from "@stellar/stellar-sdk";
 import type { GuardReason } from "./reasons.ts";
+import { scValToNative, xdr } from "@stellar/stellar-sdk";
 
 export function decodeEvent(
   xdrBase64: string,
