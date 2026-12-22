@@ -1,21 +1,17 @@
 # Choosing a Policy Preset Safely
 
-This guide details the policy presets available in the SDK, their intended use cases, required edits before production deployment, and expected validation behavior.
+This guide outlines the available policy presets, their intended use cases, required edits before production deployment, and expected validation behavior.
 
-## Overview of Presets
+## Overview of Policy Presets
 
-| Preset | Intended Use | Baseline Validation Result |
-| :--- | :--- | :--- |
-| `strict` | High-security mainnet deployments | Passes full verification without warnings |
-| `permissive` | Local development and staging tests | Warns on wildcard permissions and missing expiry |
-| `audit` | Read-only observation nodes | Fails if mutation capabilities are present |
+| Preset | Intended Use | Minimum Edits Before Production | Expected Validation Behavior (Deny-All Baseline) |
+| --- | --- | --- | --- |
+| `strict` | Maximum security, minimal attack surface | Define specific allowed contract IDs and method selectors | Fails validation on any broad wildcard; requires explicit whitelisting |
+| `permissive` | Local development and prototyping | Replace all wildcards with scoped rules; remove test signers | Passes initial dev checks but triggers security warnings in CI |
+| `audit` | Monitoring and dry-run environments | Restrict logging sinks and tighten signer verification | Reports untrusted origins as audit alerts |
 
-## Minimum Edits Before Production
+## Minimum Production Edits
 
-1. Replace any development keys with hardware security module (HSM) references.
-2. Restrict allowed contract IDs to explicit production addresses.
-3. Configure explicit time-to-live (TTL) limits on all signing grants.
-
-## Validation Behavior
-
-When running against a deny-all baseline, expect explicit rejection of all un-whitelisted function selectors and transaction types.
+1. Remove all placeholder signers and broad wildcard selectors.
+2. Ensure explicit contract identifiers are configured for every allowed action.
+3. Validate the policy configuration against the strict baseline schema using `npm run check:docs`.
