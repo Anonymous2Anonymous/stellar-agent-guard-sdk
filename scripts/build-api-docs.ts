@@ -3,7 +3,6 @@ import { createRequire } from "node:module";
 import { dirname, resolve } from "node:path";
 import type * as tsTypes from "typescript";
 
-
 const requireFromHere = createRequire(import.meta.url);
 
 function escapeHtml(value: string): string {
