@@ -32,6 +32,7 @@ export {
   GuardUndeterminedError,
   InvalidFeeCeilingError,
   InvalidInputError,
+  isGuardError,
   PolicyDecodeError,
   PolicyEncodeError,
   PolicyFileReadError,

@@ -258,6 +258,7 @@
     "isContractAddress": "function",
     "isDeadManFrozen": "function",
     "isFailClosed": "function",
+    "isGuardError": "function",
     "isGuardReason": "function",
     "isMinimumFeeBroadcastFailure": "function",
     "isPublicKeyHex": "function",

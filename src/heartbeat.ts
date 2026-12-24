@@ -25,6 +25,7 @@ import {
   GuardError,
   SigningError,
   SimulationError,
+  brandGuardErrorClass,
   guardErrorToJSON,
   redactedErrorMessage,
   type GuardErrorJSON,
@@ -364,6 +365,7 @@ export class HeartbeatIntervalError extends Error {
     return guardErrorToJSON(this);
   }
 }
+brandGuardErrorClass(HeartbeatIntervalError);
 
 /** Parameters to the default submission, `submitHeartbeat()`. */
 export interface SubmitHeartbeatParams {
