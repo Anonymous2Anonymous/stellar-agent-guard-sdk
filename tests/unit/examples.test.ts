@@ -12,7 +12,7 @@ import type { AddressInfo } from "node:net";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import { runLangChainExample } from "../../examples/langchain.ts";
-import { runElizaOSExample } from "../../examples/elizaos.ts";
+import { runElizaOSExample, runElizaOSProviderExample } from "../../examples/elizaos.ts";
 import { runMcpExample } from "../../examples/mcp.ts";
 import { runVercelAiExample } from "../../examples/vercelai.ts";
 import { GuardBlockedError } from "../../src/reasons.ts";
@@ -74,6 +74,21 @@ describe("runnable framework adapter examples", () => {
       );
     }
     assert.equal(res.blockedDecisions[0]!.call?.fn, "transfer");
+  });
+
+  it("runs the optional ElizaOS provider example without exposing addresses or policy contents", async () => {
+    const res = await runElizaOSProviderExample();
+
+    assert.match(res.text, /Guard policy status: paused=true/);
+    assert.match(res.text, /policyFingerprint=[0-9a-f]{64}/);
+    assert.equal(res.values["paused"], "true");
+    assert.equal(res.values["hasPolicy"], "true");
+    // No address and no full policy contents in the agent context.
+    assert.doesNotMatch(res.text, /[GC][A-Z2-7]{55}/);
+    assert.doesNotMatch(res.text, /per_tx_cap|recipients|assets/);
+    assert.ok(
+      !JSON.stringify(res).includes("GA7QYNF7SOWQ3GLR2BGMZEHXAVIRZA4KVWLTJJFC7MGXUA74P7UJVSGZ"),
+    );
   });
 
   it("executes the MCP adapter example at both boundaries", async () => {

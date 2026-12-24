@@ -39,6 +39,8 @@ const validate = createGuardValidator({
 Returns `false` from the action validator if the interceptor refuses the call, filtering the action out before execution.
 When the interceptor returns an `undetermined` verdict, the ElizaOS validator returns `false` (fail-closed) and emits the verdict's `cause` through the validator's context so the runtime can surface it.
 
+Optional pattern: an [ElizaOS policy status provider example](../examples/elizaos.md#policy-status-provider-example) reports the pause state and policy fingerprint before an action runs, using public SDK reads only and no new dependency.
+
 ## Verdict handling parity
 
 Both adapters consume the same interceptor verdicts but map them to different return shapes. The shared test harness in `tests/integration/adapters.test.ts` drives a single verdict-fixture table through both adapters and asserts the documented behavior below.
