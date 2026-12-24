@@ -2,7 +2,10 @@
 
 This document records the SDK's runtime supply-chain surface, what is actually
 used from it, how the dependency range is governed, and where the automated
-dependency gate lives. It is the answer to issue #84.
+dependency gate lives. It is the answer to issue #84. For the architecture
+decision record covering why `@stellar/stellar-sdk` is the sole runtime
+dependency, the alternatives rejected, and the conditions that would reopen the
+rule, see [ADR: Single Runtime Dependency](adr-single-dependency.md).
 
 ## The single runtime dependency
 

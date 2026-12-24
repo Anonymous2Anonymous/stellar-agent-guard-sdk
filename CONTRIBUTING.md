@@ -229,6 +229,50 @@ node scripts/check-doc-links.ts   # docs PRs: relative links + anchors (the `lin
 npm run check:docs   # compiles every fenced ts/typescript block in docs/ + root Markdown
 ```
 
+### Script reference
+
+Every contributor-facing `package.json` script is listed below with its purpose and whether CI runs it. Internal or one-off scripts (`prepublishOnly`, `policy-schema:bootstrap`, `vectors:auth-digest`) are tracked in the allowlist inside `tests/unit/doc-script-coverage.test.ts`.
+
+| Script | Purpose | CI |
+| --- | --- | --- |
+| `build` | Compile TypeScript sources into `dist/` (`tsconfig.build.json`). | `ci` (Linux & Windows), `publish`, `release-dry-run` |
+| `typecheck` | Type-check all TypeScript files without emitting build artifacts. | `ci` (Linux & Windows), `publish` |
+| `check:strict-ratchet` | Verify `strict`, `noUncheckedIndexedAccess`, and `exactOptionalPropertyTypes` stay `true`. | `ci` (Linux) |
+| `check:docs` | Compile every fenced `ts`/`typescript` block in docs and root Markdown in isolation. | `ci` (Linux) |
+| `lint` | Run ESLint across the repository. | `ci` (Linux & Windows), `publish` |
+| `format` | Format repository files in place with Prettier. | No (local fix) |
+| `format:check` | Check formatting against Prettier rules without modifying files. | `ci` (Linux) |
+| `test` | Run the offline unit test suite. | `ci` (Linux & Windows), `publish` |
+| `test:unit` | Alias for `test`; run the offline unit test suite. | No (covered via `npm test`) |
+| `test:watch` | Run unit tests in Node watch mode for local development. | No (local only) |
+| `test:integration` | Run the live Stellar testnet integration suite (ephemeral or `.env.phase2`). | `live-suite` (scheduled/manual; never on PRs) |
+| `test:all` | Run both unit and integration suites in a single invocation. | No (requires testnet credentials) |
+| `test:coverage` | Run all tests with Node's `--experimental-test-coverage`. | No (requires testnet credentials) |
+| `test:coverage:floor` | Enforce per-file `c8` coverage thresholds on `src/preflight.ts`, `src/policy.ts`, and `src/invoke.ts`. | `ci` (Linux) |
+| `test:mutation` | Run the deterministic 60-mutant sample against verdict-critical modules. | `mutation` (scheduled/manual; informational) |
+| `test:mutation:list` | List candidate mutation sites without executing tests. | No (local only) |
+| `test:exports` | Pack the tarball and verify every declared `exports` entry resolves. | `ci` (Linux) |
+| `test:pack` | Assert the npm tarball ships only `dist/` and package metadata. | `ci` (Linux & Windows), `release-dry-run` |
+| `test:packed-install` | Install the packed tarball in an isolated directory and verify consumer imports. | `ci` (Linux & Windows) |
+| `test:types` | Run `expect-type` type-level regression tests against public exports. | `ci` (Linux) |
+| `test:types:packed` | Verify emitted `.d.ts` files in the packed tarball under consumer TypeScript settings. | `ci` (Linux) |
+| `test:browser` | Bundle the built root entry for `platform: "browser"` and fail on `node:*` imports. | `ci` (Linux) |
+| `check:bundle-size` | Check built root and `./fs` bundle sizes against `scripts/bundle-size.budget.json`. | `ci` (Linux) |
+| `check:attw` | Run `@arethetypeswrong/cli` to validate ESM and type resolution. | `ci` (Linux) |
+| `check:doc-links` | Check relative Markdown links and heading anchors across root docs and `docs/`. | `links` workflow (docs PRs/weekly) & `npm test` |
+| `test:smoke` | Run post-build ESM smoke test importing `./dist/index.js`. | `ci` (Linux) |
+| `bench` | Run the decode-path microbenchmark. | No (local only) |
+| `bench:compare` | Compare current benchmark timings against the committed baseline. | `ci` (Linux) & `bench` job (informational) |
+| `bench:rebaseline` | Update the committed benchmark baseline file. | No (local only) |
+| `bench:preflight` | Benchmark pre-flight encoding overhead. | No (local only) |
+| `inspect` | Inspect a deployed Phase 2 guard and token instance on testnet. | No (local only) |
+| `deploy:phase2` | Provision a fresh Phase 2 guard and SAC token instance on testnet and write `.env.phase2`. | No (local only) |
+| `sync:fixtures` | Sync `tests/fixtures/contract-fixtures.json` with the contracts event vocabulary. | No (local only) |
+| `vendor:refresh` | Refresh hash-pinned vendored artifacts in `tests/fixtures/vendor/`. | No (local only) |
+| `vendor:drift` | Check vendored fixtures for drift against upstream pinned commits. | `fixture-drift` workflow (via `check-fixture-drift.ts`) |
+| `capture:rpc-fixtures` | Capture real Soroban RPC payloads into `tests/fixtures/rpc/`. | No (local only) |
+| `check:secrets` | Scan the repository for accidentally committed secrets or key patterns. | No (local only) |
+
 ### Documentation code blocks
 
 `npm run check:docs` compiles each fenced `ts` / `typescript` block in `docs/**`
