@@ -18,6 +18,7 @@ import {
   ConcurrentTelemetryStreamError,
   ContractResponseError,
   FeeCapExceededError,
+  GUARD_ERROR_DOCS_BASE_URL,
   GUARD_ERROR_CODES,
   GuardBlockedError,
   GuardError,
@@ -45,9 +46,12 @@ import {
   SimulationError,
   decodeCheckResult,
   decodePolicy,
+  guardErrorDocsAnchor,
+  guardErrorDocsUrl,
   toUserMessage,
   type GuardReason,
 } from "../../src/index.ts";
+import { anchorsOf } from "../../scripts/check-doc-links.ts";
 import * as sdk from "../../src/index.ts";
 import { guardErrorToJSON, parseRetryAfterMs } from "../../src/errors.ts";
 
@@ -343,8 +347,35 @@ describe("guard error JSON serialization (#477)", () => {
       assert.equal(json["message"], error.message);
       assert.equal(typeof json["message"], "string");
       assert.ok((json["message"] as string).length > 0);
+      assert.equal(json["docsUrl"], guardErrorDocsUrl(error.name));
+      assert.ok(
+        (json["docsUrl"] as string).startsWith(`${GUARD_ERROR_DOCS_BASE_URL}#`),
+        "docsUrl must be built from the one documented base",
+      );
     });
   }
+
+  it("maps every exported error class to a reachable docs/errors.md anchor", () => {
+    const anchors = anchorsOf(readFileSync(resolve(process.cwd(), "docs/errors.md"), "utf8"));
+    const missing = ERROR_CASES.filter(([name]) => !anchors.has(guardErrorDocsAnchor(name))).map(
+      ([name]) => `${name} -> ${guardErrorDocsUrl(name)}`,
+    );
+    assert.deepEqual(
+      missing,
+      [],
+      `error classes without a docs/errors.md anchor:\n${missing.join("\n")}`,
+    );
+    assert.equal(guardErrorDocsAnchor("GuardError"), "guarderror");
+    assert.equal(
+      guardErrorDocsUrl("SignerTimeoutError"),
+      `${GUARD_ERROR_DOCS_BASE_URL}#signertimeouterror`,
+    );
+    assert.equal(
+      anchors.has(guardErrorDocsAnchor("UndocumentedFutureError")),
+      false,
+      "a new error class without a documented section must fail the anchor check",
+    );
+  });
 
   it("stringifies bigint fee fields instead of throwing", () => {
     const json = JSON.parse(
@@ -463,6 +494,7 @@ describe("guard error JSON serialization (#477)", () => {
     }).toJSON();
 
     assert.equal(json["name"], "GuardBlockedError");
+    assert.equal(json["docsUrl"], guardErrorDocsUrl("GuardBlockedError"));
     assert.equal(json["reason"], "recipient_not_allowed");
     assert.equal(json["code"], 21);
     assert.equal(json["stage"], "preflight");

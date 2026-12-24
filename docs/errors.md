@@ -22,7 +22,7 @@ structured logger needs no custom replacer:
 
 ```ts no-check: fragment expects error from the surrounding example
 JSON.stringify(error);
-// {"name":"PolicyValidationError","message":"…","path":"p.json","failures":[…]}
+// {"name":"PolicyValidationError","message":"…","docsUrl":"https://github.com/Stellar-Agent-Guard/stellar-agent-guard-sdk/blob/main/docs/errors.md#policyvalidationerror","path":"p.json","failures":[…]}
 ```
 
 The result carries `name`, `message`, `retryable`, every class-specific field
