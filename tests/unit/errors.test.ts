@@ -26,6 +26,7 @@ import {
   HeartbeatBlockedError,
   HeartbeatDryRunError,
   HeartbeatIntervalError,
+  HeartbeatStateStoreError,
   InvalidFeeCeilingError,
   InvalidInputError,
   InvokeRetryError,
@@ -279,6 +280,14 @@ const ERROR_CASES: Array<[string, () => Error]> = [
     () => new HeartbeatDryRunError({ verdict: "blocked", reason: "paused", detail: null }),
   ],
   ["HeartbeatIntervalError", () => new HeartbeatIntervalError(10, 10n, 2000)],
+  [
+    "HeartbeatStateStoreError",
+    () =>
+      new HeartbeatStateStoreError("heartbeat state store is corrupt", {
+        path: "/tmp/heartbeat-state.json",
+        code: "EHEARTBEATSTATE",
+      }),
+  ],
   [
     "RpcTimeoutError",
     () => new RpcTimeoutError({ stage: "pre-flight", aborted: false, timeoutMs: 1000 }),

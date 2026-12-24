@@ -28,6 +28,7 @@ export const GUARD_ERROR_CODES = Object.freeze([
   "timeout",
   "dry_run",
   "error",
+  "EHEARTBEATSTATE",
 ] as const);
 
 /** Union of the stable error codes exported in {@link GUARD_ERROR_CODES}. */

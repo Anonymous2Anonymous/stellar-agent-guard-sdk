@@ -134,6 +134,7 @@ policy blocks, which are always `false`.
 | `HeartbeatBlockedError` | No | No | Policy decision. |
 | `HeartbeatDryRunError` | No | No | Dry run reached no decision. |
 | `HeartbeatIntervalError` | No | No | Unsafe interval configuration. |
+| `HeartbeatStateStoreError` | No | No | Corrupt or unreadable state file. |
 | `ConcurrentTelemetryStreamError` | No | No | Listener state conflict. |
 
 ### `GuardError`
@@ -465,6 +466,18 @@ policy blocks, which are always `false`.
 
   ```ts no-check: fragment expects error from the surrounding example
   console.error(error.intervalMs, error.graceSecs, error.maxIntervalMs);
+  ```
+
+### `HeartbeatStateStoreError`
+
+- **Extends:** `GuardError`. Defined in [`src/heartbeat.ts`](../src/heartbeat.ts).
+- **Typical messages:** `heartbeat state store '<path>' is corrupt or has an unsupported version; delete it or pass recoverCorrupt: true to start over` or `cannot read heartbeat state store '<path>' (<code>)`.
+- **Stage:** `JsonFileHeartbeatStateStore.load()` / `save()`; `startHeartbeat()` reports the failure through `onWarning` and continues without a checkpoint.
+- **Retry:** No — retrying the same unreadable or corrupt file cannot fix it. Repair permissions, delete the file, or use `recoverCorrupt: true`.
+- **First diagnostic:**
+
+  ```ts no-check: fragment expects error from the surrounding example
+  console.error(error.path, error.code, error.cause);
   ```
 
 ### `ConcurrentTelemetryStreamError`

@@ -75,7 +75,8 @@ to use the same module instance and you want the concrete subclass check.
   `InvokeRetryError`, `FeeCapExceededError`. Inspect `address`,
   `transactionHash`, `retry` and the fee fields before deciding whether to retry.
 - **Heartbeat problem?** `HeartbeatBlockedError`, `HeartbeatDryRunError`,
-  `HeartbeatIntervalError`. These are reported through the heartbeat callback.
+  `HeartbeatIntervalError`, `HeartbeatStateStoreError`. These are reported
+  through the heartbeat callback or warning channel.
 - **Adapter or telemetry setup problem?** `AdapterMappingError`,
   `AdapterConfigError`, `ConcurrentTelemetryStreamError`.
 
@@ -95,6 +96,7 @@ member, and this table is checked against the tuple in
 | `timeout` | `RpcTimeoutError.kind` | An RPC call was aborted or exceeded its timeout. |
 | `dry_run` | `HeartbeatDryRunError.kind` | A heartbeat ran as a dry run and was never submitted. |
 | `error` | `BroadcastError.kind`, `InvokeRetryError.kind` | A result-oriented failure outcome. |
+| `EHEARTBEATSTATE` | `HeartbeatStateStoreError.code` | A file-backed heartbeat state file is corrupt or has an unsupported version. |
 
 `PolicyFileReadError.code` is the platform errno string (`ENOENT`, `EACCES`,
 `EISDIR`, `EFBIG`) or `null`, not an SDK error code.
@@ -265,6 +267,12 @@ generic sentence. See [troubleshooting](troubleshooting.md#error-classes).
 | Class | Typical stage | Meaning | Retryable | Fail-closed | First fix |
 | --- | --- | --- | --- | --- | --- |
 | `HeartbeatIntervalError` | Heartbeat setup | The interval is too long for the configured grace period; extends `Error`, not `GuardError`. Fields: `intervalMs`, `graceSecs`, `maxIntervalMs`. | No | N/A — the heartbeat never starts | Set `intervalMs` to at most `maxIntervalMs` (`graceSecs / 3`). |
+
+### `HeartbeatStateStoreError`
+
+| Class | Typical stage | Meaning | Retryable | Fail-closed | First fix |
+| --- | --- | --- | --- | --- | --- |
+| `HeartbeatStateStoreError` | Heartbeat state persistence | A file-backed heartbeat state store could not be read or decoded. Fields: `path`, `code` (`EHEARTBEATSTATE` for corrupt content or an unsupported version, or a filesystem errno), `cause`. | No | N/A — the scheduler warns and continues without the checkpoint | Check the state file and permissions; delete a corrupt file or pass `recoverCorrupt: true` to start over. |
 
 ### `ConcurrentTelemetryStreamError`
 

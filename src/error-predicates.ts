@@ -24,6 +24,7 @@ import {
   HeartbeatBlockedError,
   HeartbeatDryRunError,
   HeartbeatIntervalError,
+  HeartbeatStateStoreError,
 } from "./heartbeat.ts";
 import { InvokeRetryError, RpcTimeoutError } from "./invoke.ts";
 import { GuardBlockedError } from "./reasons.ts";
@@ -45,6 +46,7 @@ export const ERROR_CLASSIFIERS = {
   HeartbeatBlockedError: (error: unknown): boolean => error instanceof HeartbeatBlockedError,
   HeartbeatDryRunError: (error: unknown): boolean => error instanceof HeartbeatDryRunError,
   HeartbeatIntervalError: (error: unknown): boolean => error instanceof HeartbeatIntervalError,
+  HeartbeatStateStoreError: (error: unknown): boolean => error instanceof HeartbeatStateStoreError,
   InvokeRetryError: (error: unknown): boolean => error instanceof InvokeRetryError,
   InvalidFeeCeilingError: (error: unknown): boolean => error instanceof InvalidFeeCeilingError,
   InvalidInputError: (error: unknown): boolean => error instanceof InvalidInputError,
@@ -80,6 +82,7 @@ export function classifyKnownError(error: unknown): KnownErrorClass | undefined 
   if (error instanceof GuardBlockedError) return "GuardBlockedError";
   if (error instanceof HeartbeatBlockedError) return "HeartbeatBlockedError";
   if (error instanceof HeartbeatDryRunError) return "HeartbeatDryRunError";
+  if (error instanceof HeartbeatStateStoreError) return "HeartbeatStateStoreError";
   if (error instanceof InvokeRetryError) return "InvokeRetryError";
   if (error instanceof RpcTimeoutError) return "RpcTimeoutError";
   if (error instanceof BroadcastError) return "BroadcastError";
@@ -111,6 +114,7 @@ export function errorDisposition(name: KnownErrorClass): ErrorDisposition {
     case "GuardError":
     case "HeartbeatDryRunError":
     case "HeartbeatIntervalError":
+    case "HeartbeatStateStoreError":
     case "InvalidFeeCeilingError":
     case "InvalidInputError":
     case "PolicyDecodeError":
