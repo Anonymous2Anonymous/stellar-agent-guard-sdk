@@ -17,6 +17,14 @@ User-facing changes need an **Unreleased** row in [`CHANGELOG.md`](CHANGELOG.md)
 added in the same PR as the change; changes no user can observe (CI, tests, internal
 docs) need none.
 
+## Pull request checklist
+
+The canonical PR checklist lives in
+[`.github/pull_request_template.md`](.github/pull_request_template.md) and is
+filled out on every pull request without duplicating items here. It covers
+one-file-per-commit hygiene, public-API docs/changelog updates, live-suite
+evidence when the enforcement path changes, and the local gates below.
+
 ## One commit per logical unit, **per file** — the hard rule
 
 Every commit **and every push** must touch **exactly one file**. Not "on average" —
@@ -240,6 +248,11 @@ Blocks that are intentionally fragments of a larger example opt out **visibly**:
 Prefer making the block compile; mark only what genuinely cannot stand alone,
 and give the marker a reason.
 
+In addition, `tests/unit/quickstart-snippet.test.ts` checks every `ts` / `typescript`
+/ `js` / `javascript` code block in `README.md` against the current non-deprecated
+public export surface (`src/index.ts` and `src/fs.ts`), failing with `README.md:<line>`
+if a snippet teaches an unknown or deprecated SDK export name.
+
 ## TypeScript strictness ratchet
 
 `tsconfig.json` enables `strict`, `noUncheckedIndexedAccess` and
@@ -263,6 +276,7 @@ Contributors use diverse operating systems and editors. To prevent cross-platfor
 
 - `.editorconfig` establishes baseline editor formatting: 2-space indentation, UTF-8 character encoding, LF line endings, and trimmed trailing whitespace. Note the hierarchy: the project formatter/linter is authoritative; `.editorconfig` assists editors only.
 - `.gitattributes` normalizes text line endings to LF on checkout and commit (`* text=auto eol=lf`), preventing Windows CRLF churn.
+- `.vscode/extensions.json` and `.vscode/settings.json` provide optional VS Code recommendations (Prettier, ESLint, EditorConfig, format-on-save using `.prettierrc.json`, and the workspace TypeScript SDK). They are a convenience only, not a requirement, and do not override CI behaviour.
 
 ## Test tiers and fixtures
 
