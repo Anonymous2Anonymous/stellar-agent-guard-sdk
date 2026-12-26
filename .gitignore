@@ -1,5 +1,4 @@
 node_modules/
-docs/api/
 dist/
 build/
 *.log
@@ -14,5 +13,5 @@ build/
 *.tsbuildinfo
 coverage/
 
-# Generated TypeDoc API reference (npm run docs:api) — not committed.
+# Generated TypeDoc API reference (npm run docs:api); never committed.
 docs/generated/

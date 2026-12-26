@@ -82,7 +82,7 @@
     "test:integration": "node --import tsx scripts/run-tests.ts integration",
     "test:all": "node --import tsx scripts/run-tests.ts all",
     "test:coverage": "node --import tsx scripts/run-tests.ts all --coverage",
-    "test:coverage:floor": "c8 --check-coverage --include=src/preflight.ts --include=src/policy.ts --include=src/invoke.ts node --import tsx scripts/run-tests.ts unit",
+    "test:coverage:floor": "c8 --check-coverage --include=src/preflight.ts --include=src/policy.ts --include=src/invoke.ts --include=src/telemetry.ts node --import tsx scripts/run-tests.ts unit",
     "test:mutation": "node --import tsx scripts/mutation-test.ts",
     "test:mutation:list": "node --import tsx scripts/mutation-test.ts --list",
     "test:exports": "node --import tsx scripts/check-export-map.ts",
@@ -94,7 +94,7 @@
     "check:bundle-size": "node scripts/check-bundle-size.mjs",
     "check:attw": "node --import tsx scripts/check-attw.ts",
     "check:doc-links": "node scripts/check-doc-links.ts",
-    "docs:api": "node scripts/build-api-docs.ts",
+    "docs:api": "node --import tsx scripts/build-api-docs.ts",
     "test:smoke": "node --input-type=module -e \"import('./dist/index.js').then(m => { if (!m.PreFlightInterceptor) throw new Error('Missing PreFlightInterceptor'); console.log('ESM export-map resolution smoke test passed: ' + Object.keys(m).length + ' exports found'); })\"",
     "bench": "node --import tsx benches/check-decode.bench.ts",
     "bench:compare": "node --import tsx scripts/compare-benchmarks.ts",
@@ -124,6 +124,7 @@
     "prettier": "^3.6.2",
     "tinybench": "^6.2.0",
     "tsx": "^4.23.13",
+    "typedoc": "^0.28.20",
     "typescript": "^5.9.2",
     "typescript-eslint": "^8.70.0"
   }
